@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Service;
 use Illuminate\Database\Seeder;
@@ -202,18 +203,27 @@ class OrderSeeder extends Seeder
                 continue;
             }
 
+            $customer = Customer::query()->firstOrCreate(
+                ['phone' => $order['customer_phone']],
+                ['name' => $order['customer_name']],
+            );
+
             $receivedAt = now()->subHours($order['hours_ago'])->startOfHour();
             $estimatedCompletedAt = $receivedAt->copy()->addHours($service->estimated_hours);
+            $subtotal = (int) round($service->price * $order['quantity']);
+            $paidAmount = $order['payment_status'] === PaymentStatus::Paid ? $subtotal : 0;
 
-            Order::query()->updateOrCreate(
+            $laundryOrder = Order::query()->updateOrCreate(
                 ['order_number' => $order['order_number']],
                 [
-                    'customer_name' => $order['customer_name'],
-                    'customer_phone' => $order['customer_phone'],
-                    'service_id' => $service->id,
-                    'quantity' => $order['quantity'],
-                    'unit_price' => $service->price,
-                    'total_price' => (int) round($service->price * $order['quantity']),
+                    'customer_id' => $customer->id,
+                    'subtotal' => $subtotal,
+                    'discount_type' => null,
+                    'discount_value' => 0,
+                    'discount_amount' => 0,
+                    'delivery_fee' => 0,
+                    'total_price' => $subtotal,
+                    'paid_amount' => $paidAmount,
                     'status' => $order['status'],
                     'payment_status' => $order['payment_status'],
                     'notes' => $order['notes'],
@@ -224,6 +234,16 @@ class OrderSeeder extends Seeder
                         : null,
                 ],
             );
+
+            $laundryOrder->items()->delete();
+            $laundryOrder->items()->create([
+                'service_id' => $service->id,
+                'service_name' => $service->name,
+                'unit' => $service->unit->value,
+                'quantity' => $order['quantity'],
+                'unit_price' => $service->price,
+                'subtotal' => $subtotal,
+            ]);
         }
     }
 }

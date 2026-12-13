@@ -28,13 +28,13 @@ class Service extends Model
     use HasFactory;
 
     /**
-     * Get the orders that use this service.
+     * Get the order items that use this service.
      *
-     * @return HasMany<Order, Service>
+     * @return HasMany<OrderItem, Service>
      */
-    public function orders(): HasMany
+    public function orderItems(): HasMany
     {
-        return $this->hasMany(Order::class);
+        return $this->hasMany(OrderItem::class);
     }
 
     /**

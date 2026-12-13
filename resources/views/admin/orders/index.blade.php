@@ -159,7 +159,6 @@
                             <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Pesanan</th>
                             <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Pelanggan</th>
                             <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Layanan</th>
-                            <th scope="col" class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">Jumlah</th>
                             <th scope="col" class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">Total</th>
                             <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Status</th>
                             <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Pembayaran</th>
@@ -180,7 +179,14 @@
 
                                 $paymentClasses = match ($order->payment_status) {
                                     PaymentStatus::Paid => 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+                                    PaymentStatus::PartiallyPaid => 'bg-sky-50 text-sky-700 ring-sky-200',
                                     PaymentStatus::Unpaid => 'bg-amber-50 text-amber-700 ring-amber-200',
+                                };
+
+                                $paymentDot = match ($order->payment_status) {
+                                    PaymentStatus::Paid => 'bg-emerald-500',
+                                    PaymentStatus::PartiallyPaid => 'bg-sky-500',
+                                    PaymentStatus::Unpaid => 'bg-amber-500',
                                 };
                             @endphp
 
@@ -196,24 +202,36 @@
                                 </td>
 
                                 <td class="px-5 py-4">
-                                    <p class="font-medium text-slate-900">{{ $order->customer_name }}</p>
-                                    <p class="mt-0.5 text-xs text-slate-500">{{ $order->customer_phone ?? 'Tanpa nomor telepon' }}</p>
+                                    <p class="font-medium text-slate-900">{{ $order->customer?->name ?? '-' }}</p>
+                                    <p class="mt-0.5 text-xs text-slate-500">{{ $order->customer?->phone ?? 'Tanpa nomor telepon' }}</p>
                                     @if ($order->notes)
                                         <p class="mt-1 max-w-56 truncate text-xs text-slate-400" title="{{ $order->notes }}">{{ $order->notes }}</p>
                                     @endif
                                 </td>
 
                                 <td class="px-5 py-4">
-                                    <p class="font-medium text-slate-900">{{ $order->service->name }}</p>
-                                    <p class="mt-0.5 text-xs text-slate-500">{{ $order->service->category->label() }}</p>
+                                    @forelse ($order->items->take(3) as $item)
+                                        <div class="{{ $loop->first ? '' : 'mt-2' }}">
+                                            <p class="font-medium text-slate-900">{{ $item->service_name }}</p>
+                                            <p class="mt-0.5 text-xs text-slate-500">
+                                                {{ $item->formattedQuantity() }} &middot; {{ $item->formattedUnitPrice() }} / {{ $item->unitLabel() }}
+                                            </p>
+                                        </div>
+                                    @empty
+                                        <p class="text-sm text-slate-500">Belum ada item</p>
+                                    @endforelse
+
+                                    @if ($order->items->count() > 3)
+                                        <p class="mt-2 text-xs text-slate-500">+{{ $order->items->count() - 3 }} item lainnya</p>
+                                    @endif
                                 </td>
 
                                 <td class="whitespace-nowrap px-5 py-4 text-right">
-                                    <p class="font-medium text-slate-900">{{ $order->formattedQuantity() }}</p>
-                                    <p class="mt-0.5 text-xs text-slate-500">{{ $order->formattedUnitPrice() }} / {{ $order->service->unit->shortLabel() }}</p>
+                                    <p class="font-semibold text-slate-900">{{ $order->formattedTotal() }}</p>
+                                    @if ($order->remainingAmount() > 0)
+                                        <p class="mt-0.5 text-[11px] font-medium text-rose-600">Sisa {{ $order->formattedRemaining() }}</p>
+                                    @endif
                                 </td>
-
-                                <td class="whitespace-nowrap px-5 py-4 text-right font-semibold text-slate-900">{{ $order->formattedTotal() }}</td>
 
                                 <td class="whitespace-nowrap px-5 py-4">
                                     <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium {{ $statusClasses }}">{{ $order->status->label() }}</span>
@@ -226,14 +244,14 @@
 
                                 <td class="whitespace-nowrap px-5 py-4">
                                     <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset {{ $paymentClasses }}">
-                                        <span class="h-1.5 w-1.5 rounded-full {{ $order->payment_status === PaymentStatus::Paid ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
+                                        <span class="h-1.5 w-1.5 rounded-full {{ $paymentDot }}"></span>
                                         {{ $order->payment_status->label() }}
                                     </span>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="px-5 py-14 text-center">
+                                <td colspan="6" class="px-5 py-14 text-center">
                                     <div class="mx-auto flex max-w-sm flex-col items-center">
                                         <span class="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
                                             <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">

@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\ServiceUnit;
+use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Service;
 use App\Models\User;
@@ -32,21 +33,33 @@ class OrderHistoryTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
+        $customer = Customer::factory()->create([
+            'name' => 'Rina Kartika',
+            'phone' => '0812-3456-7890',
+        ]);
+
         $service = Service::factory()->create([
             'name' => 'Cuci Kering Setrika Reguler',
             'unit' => ServiceUnit::Kg,
             'price' => 7000,
         ]);
 
-        $order = Order::factory()->for($service)->create([
+        $order = Order::factory()->for($customer)->create([
             'order_number' => 'LT-2026-9001',
-            'customer_name' => 'Rina Kartika',
-            'customer_phone' => '0812-3456-7890',
-            'quantity' => 3.5,
-            'unit_price' => 7000,
+            'subtotal' => 24500,
             'total_price' => 24500,
+            'paid_amount' => 0,
             'status' => OrderStatus::Washing,
             'payment_status' => PaymentStatus::Unpaid,
+        ]);
+
+        $order->items()->create([
+            'service_id' => $service->id,
+            'service_name' => $service->name,
+            'unit' => $service->unit->value,
+            'quantity' => 3.5,
+            'unit_price' => 7000,
+            'subtotal' => 24500,
         ]);
 
         $response = $this->actingAs($admin)->get(route('admin.orders.index'));
@@ -59,6 +72,59 @@ class OrderHistoryTest extends TestCase
         $response->assertSee('Cuci Kering Setrika Reguler');
         $response->assertSee('3.5 kg');
         $response->assertSee('Rp 24.500');
+        $response->assertSee('Sisa Rp 24.500');
+    }
+
+    /**
+     * Ensure every service item on a multi-item order is listed.
+     */
+    public function test_order_history_lists_all_service_items(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $order = Order::factory()->create([
+            'subtotal' => 71500,
+            'total_price' => 71500,
+        ]);
+
+        $bedCover = Service::factory()->create([
+            'name' => 'Cuci Bed Cover',
+            'unit' => ServiceUnit::Pcs,
+            'price' => 35000,
+        ]);
+
+        $kiloan = Service::factory()->create([
+            'name' => 'Cuci Kering Lipat',
+            'unit' => ServiceUnit::Kg,
+            'price' => 5500,
+        ]);
+
+        $order->items()->createMany([
+            [
+                'service_id' => $bedCover->id,
+                'service_name' => $bedCover->name,
+                'unit' => $bedCover->unit->value,
+                'quantity' => 1,
+                'unit_price' => 35000,
+                'subtotal' => 35000,
+            ],
+            [
+                'service_id' => $kiloan->id,
+                'service_name' => $kiloan->name,
+                'unit' => $kiloan->unit->value,
+                'quantity' => 5,
+                'unit_price' => 5500,
+                'subtotal' => 27500,
+            ],
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.orders.index'));
+
+        $response->assertOk();
+        $response->assertSee('Cuci Bed Cover');
+        $response->assertSee('Cuci Kering Lipat');
+        $response->assertSee('1 pcs');
+        $response->assertSee('5 kg');
     }
 
     /**
@@ -68,18 +134,19 @@ class OrderHistoryTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
+        $rina = Customer::factory()->create(['name' => 'Rina Kartika']);
+        $budi = Customer::factory()->create(['name' => 'Budi Santoso']);
+
         $service = Service::factory()->create();
 
-        $matchingOrder = Order::factory()->for($service)->create([
+        $matchingOrder = Order::factory()->for($rina)->create([
             'order_number' => 'LT-2026-9101',
-            'customer_name' => 'Rina Kartika',
             'status' => OrderStatus::Ready,
             'payment_status' => PaymentStatus::Unpaid,
         ]);
 
-        $otherOrder = Order::factory()->for($service)->create([
+        $otherOrder = Order::factory()->for($budi)->create([
             'order_number' => 'LT-2026-9102',
-            'customer_name' => 'Budi Santoso',
             'status' => OrderStatus::Completed,
             'payment_status' => PaymentStatus::Paid,
         ]);
@@ -88,6 +155,32 @@ class OrderHistoryTest extends TestCase
             'search' => 'Rina',
             'status' => OrderStatus::Ready->value,
             'payment' => PaymentStatus::Unpaid->value,
+        ]));
+
+        $response->assertOk();
+        $response->assertSee($matchingOrder->order_number);
+        $response->assertDontSee($otherOrder->order_number);
+    }
+
+    /**
+     * Ensure order history can be searched by the customer phone number.
+     */
+    public function test_order_history_can_be_searched_by_customer_phone(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $customer = Customer::factory()->create(['phone' => '0812-9999-0000']);
+
+        $matchingOrder = Order::factory()->for($customer)->create([
+            'order_number' => 'LT-2026-9201',
+        ]);
+
+        $otherOrder = Order::factory()->create([
+            'order_number' => 'LT-2026-9202',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.orders.index', [
+            'search' => '0812-9999-0000',
         ]));
 
         $response->assertOk();
@@ -115,13 +208,11 @@ class OrderHistoryTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
-        $service = Service::factory()->create();
-
-        Order::factory()->for($service)->create(['status' => OrderStatus::Received]);
-        Order::factory()->for($service)->create(['status' => OrderStatus::Washing]);
-        Order::factory()->for($service)->create(['status' => OrderStatus::Ready]);
-        Order::factory()->for($service)->create(['status' => OrderStatus::Completed]);
-        Order::factory()->for($service)->create(['status' => OrderStatus::Cancelled]);
+        Order::factory()->create(['status' => OrderStatus::Received]);
+        Order::factory()->create(['status' => OrderStatus::Washing]);
+        Order::factory()->create(['status' => OrderStatus::Ready]);
+        Order::factory()->create(['status' => OrderStatus::Completed]);
+        Order::factory()->create(['status' => OrderStatus::Cancelled]);
 
         $response = $this->actingAs($admin)->get(route('admin.orders.index'));
 

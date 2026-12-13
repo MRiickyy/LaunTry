@@ -4,7 +4,7 @@
 - **Dokumen acuan:** PRD Aplikasi Web Manajemen Laundry (Internal) v1.0 (MVP), 13 Desember 2026
 - **Tanggal review:** 13 Desember 2026
 - **Metode:** pembacaan kode (route, controller, model, migration, view, tes), `php artisan route:list`, `php artisan test`
-- **Hasil tes saat review:** 32 tes lulus, 127 assertion
+- **Hasil tes saat review:** 36 tes lulus, 144 assertion
 
 ## Ringkasan
 
@@ -12,12 +12,12 @@ Dari **61 butir fungsional** PRD:
 
 | Status | Jumlah |
 |---|---|
-| ✅ Terpenuhi | 3 |
-| ⚠️ Sebagian | 10 |
-| ❌ Belum ada | 48 |
-| **Setara selesai** (⚠️ dihitung 0,5) | **±13%** |
+| ✅ Terpenuhi | 4 |
+| ⚠️ Sebagian | 11 |
+| ❌ Belum ada | 46 |
+| **Setara selesai** (⚠️ dihitung 0,5) | **±16%** |
 
-Kesimpulan: proyek masih kerangka awal dan baru mencakup sebagian Fase 1. Modul inti PRD (input pesanan cepat) belum ada. Halaman master layanan sudah punya controller tetapi view-nya belum dibuat sehingga berpotensi error 500.
+Kesimpulan: proyek masih kerangka awal dan baru mencakup sebagian Fase 1. Modul inti PRD (input pesanan cepat) belum ada. Halaman master layanan sudah lengkap, dan skema pesanan sudah mendukung pelanggan serta multi-item, tetapi form input belum dibuat.
 
 Legenda status:
 
@@ -44,11 +44,11 @@ Legenda status:
 |---|---|---|---|---|
 | F-2.1 | Pilih pelanggan lama / tambah baru di form yang sama | ❌ | Tidak ada form pesanan & modul pelanggan | P0 |
 | F-2.2 | Tambah item layanan + qty + harga otomatis | ❌ | Hanya kolom DB; tidak ada input | P0 |
-| F-2.3 | Multi item per pesanan | ❌ | Skema `orders` = 1 layanan (`service_id`, `quantity`); butuh `order_items` | P0 |
-| F-2.4 | Catatan, diskon nominal/persen, ekspres, antar-jemput | ❌ | Hanya `notes`; diskon/ongkir tidak ada | P0 |
+| F-2.3 | Multi item per pesanan | ❌ | Skema `order_items` sudah ada; form input multi-item belum | P0 |
+| F-2.4 | Catatan, diskon nominal/persen, ekspres, antar-jemput | ❌ | Kolom diskon dan `delivery_fee` sudah ada; input/UI belum | P0 |
 | F-2.5 | Estimasi selesai otomatis, bisa diubah | ❌ | Kolom ada, tidak ada perhitungan dari durasi layanan | P0 |
 | F-2.6 | Nomor nota otomatis `LDY-YYYYMMDD-XXX` | ❌ | Tidak ada generator; factory pakai `LT-########` | P0 |
-| F-2.7 | Status bayar: Belum / DP / Lunas | ❌ | `PaymentStatus` hanya unpaid/paid | P0 |
+| F-2.7 | Status bayar: Belum / DP / Lunas | ❌ | `paid_amount` dan status `partial` sudah ada; pilihan DP saat input belum | P0 |
 | F-2.8 | Simpan → cetak/bagikan nota + "pesanan baru lagi" | ❌ | Tidak ada alur simpan/nota | P0 |
 | F-2.9 | Daftar + cari + filter status/tanggal/bayar | ⚠️ | Cari, status, bayar ✅; filter tanggal ❌ | P1 |
 | F-2.10 | Alur Diterima → Diproses → Selesai → Diambil (+Batal) | ⚠️ | 7 status; tidak ada "Diantar"; Selesai & Diambil digabung | P0 |
@@ -61,7 +61,7 @@ Legenda status:
 
 | ID | Requirement | Status | Gap / bukti | Prioritas |
 |---|---|---|---|---|
-| F-3.1 | Data nama, HP/WA, alamat, catatan | ❌ | Tidak ada tabel/model `Customer`; identitas disimpan di `orders` | P0 |
+| F-3.1 | Data nama, HP/WA, alamat, catatan | ⚠️ | Tabel/model `Customer` sudah ada; CRUD/UI belum | P0 |
 | F-3.2 | Tambah, ubah, cari pelanggan | ❌ | Belum ada CRUD | P0 |
 | F-3.3 | Riwayat pesanan & total transaksi per pelanggan | ❌ | Tidak bisa tanpa relasi customer | P1 |
 | F-3.4 | Tautan cepat WhatsApp dengan pesan siap kirim | ❌ | Belum ada | P1 |
@@ -73,7 +73,7 @@ Legenda status:
 |---|---|---|---|---|
 | F-4.1 | Kelola nama, satuan (kg/pcs/m²/paket), harga, durasi (jam/hari), aktif | ⚠️ | CRUD + halaman index/create/edit sudah ada ✅; satuan m²/paket belum ada; durasi hanya jam | P0 |
 | F-4.2 | Contoh awal: CKS, Setrika, Dry Clean, Bed Cover, Sepatu, Karpet | ⚠️ | Seeder 6 layanan; belum ada Dry Clean, Sepatu, Karpet | P1 |
-| F-4.3 | Perubahan harga tidak mengubah pesanan lama | ⚠️ | `unit_price` disalin ke order ✅; belum ada snapshot nama layanan di item | P0 |
+| F-4.3 | Perubahan harga tidak mengubah pesanan lama | ✅ | Snapshot `service_name`, `unit`, dan `unit_price` disimpan di `order_items` | — |
 
 ## 5.5 Pembayaran & Kas Masuk
 
@@ -170,7 +170,7 @@ Legenda status:
 
 | Fase | Cakupan | Progres |
 |---|---|---|
-| Fase 1 | Login, pelanggan, layanan, input + daftar pesanan, ubah status, nota | **1/7 ✅** (login), layanan ⚠️ (halaman 500), daftar pesanan ✅; input, pelanggan, status, nota ❌ |
+| Fase 1 | Login, pelanggan, layanan, input + daftar pesanan, ubah status, nota | **2/7 ✅** (login, layanan), daftar pesanan ✅; input, pelanggan, status, nota ❌ |
 | Fase 2 | Pembayaran, piutang, kas, pengeluaran, tutup kas | **0%** |
 | Fase 3 | Dashboard, laporan, ekspor | **±20%** (dashboard dasar) |
 | Fase 4 | Uji, migrasi data, rilis | **0%** |
@@ -180,11 +180,11 @@ Legenda status:
 | Entitas PRD | Ada? | Catatan |
 |---|---|---|
 | User | ✅ | Tanpa `username` |
-| Customer | ❌ | Identitas menempel di `orders` (`customer_name`, `customer_phone`) |
+| Customer | ✅ | Tabel/model `customers` + backfill dari pesanan lama |
 | Service | ✅ | Plus `code`, `category`, `min_quantity` |
-| Order | ⚠️ | Tanpa `customer_id`, `diskon`, `biaya_tambahan`, `dibuat_oleh`; nomor nota belum format PRD |
-| OrderItem | ❌ | Wajib untuk multi-layanan |
-| Payment | ❌ | — |
+| Order | ✅ | `customer_id`, diskon, `delivery_fee`, `created_by`, `paid_amount`; format nomor nota belum otomatis |
+| OrderItem | ✅ | Multi-layanan + snapshot nama/satuan/harga |
+| Payment | ❌ | Belum ada tabel; baru `paid_amount` di order |
 | CashTransaction | ❌ | — |
 | ExpenseCategory | ❌ | — |
 | CashClosing | ❌ | — |
@@ -194,7 +194,7 @@ Legenda status:
 ## Backlog P0
 
 1. ~~Lengkapi view layanan (`admin.services.index/create/edit`) → perbaiki halaman 500.~~ **Selesai 13/12/2026** — halaman index/create/edit, menu sidebar, flash message, dan 12 tes fitur.
-2. Rombak skema: `customers`, `order_items`, `discount`, `delivery_fee`, `paid_amount`, `created_by`.
+2. ~~Rombak skema: `customers`, `order_items`, `discount`, `delivery_fee`, `paid_amount`, `created_by`.~~ **Selesai 13/12/2026** — migrasi + backfill data lama, model/factory/seeder, tampilan daftar pesanan, dan tes.
 3. Form input pesanan (pelanggan + multi item + diskon + DP + estimasi) + generator nomor nota.
 4. Aksi ubah status + batal dengan alasan.
 5. Nota (A5/thermal) + profil usaha.
@@ -204,6 +204,7 @@ Legenda status:
 ## Catatan Verifikasi
 
 - Halaman layanan sudah dilengkapi (`admin.services.index/create/edit`), tersedia di sidebar, dan dicakup 12 tes fitur.
+- Migrasi backfill diuji dengan data lama pada SQLite sementara: 3 pesanan → 2 pelanggan, 3 `order_items`, `paid_amount` benar, dan kolom legacy terhapus.
 - Database lokal (MySQL `launtry`) tidak aktif saat review, sehingga data aktual tidak diperiksa; analisis skema berdasarkan migration.
 - Seeder layanan berisi 6 layanan: CKS Reguler, CKS Ekspres, Cuci Kering Lipat, Setrika Uap Kiloan, Bed Cover, Jas & Kebaya.
 - Belum ada tes untuk modul layanan dan pembuatan pesanan.
@@ -211,6 +212,7 @@ Legenda status:
 ## Log Perubahan
 
 - **13/12/2026** — P0 #1 selesai: halaman master layanan (index, create, edit), menu "Layanan" di sidebar, flash message admin, guard hapus layanan yang sudah dipakai pesanan, dan 12 tes fitur.
+- **13/12/2026** — P0 #2 selesai: tabel `customers` dan `order_items`, kolom diskon/`delivery_fee`/`paid_amount`/`created_by` pada `orders`, migrasi backfill data lama, status pembayaran `partial`, pembaruan daftar pesanan & dashboard, dan tes.
 
 ## Cara Memakai Dokumen Ini
 
