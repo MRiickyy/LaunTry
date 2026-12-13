@@ -49,6 +49,15 @@
                         </svg>
                         <span>Pesanan</span>
                     </a>
+
+                    <a href="{{ route('admin.services.index') }}"
+                       class="{{ $navBase }} {{ request()->routeIs('admin.services.*') ? $navActive : $navIdle }}">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path d="M4 11V5a1 1 0 0 1 1-1h6l9 9-7 7-9-9Z" stroke-linejoin="round" />
+                            <circle cx="8.5" cy="8.5" r="1.25" />
+                        </svg>
+                        <span>Layanan</span>
+                    </a>
                 </nav>
 
                 {{-- Kartu akun --}}
@@ -96,6 +105,18 @@
                 </header>
 
                 <main class="flex-1 overflow-y-auto p-6 lg:p-8">
+                    @if (session('status'))
+                        <div class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800" role="status">
+                            {{ session('status') }}
+                        </div>
+                    @endif
+
+                    @if (session('error'))
+                        <div class="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800" role="alert">
+                            {{ session('error') }}
+                        </div>
+                    @endif
+
                     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
                         <h1 class="text-3xl font-bold tracking-tight text-slate-900">@yield('page-title', 'Dashboard')</h1>
                         @yield('page-actions')

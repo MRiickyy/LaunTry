@@ -107,6 +107,12 @@ class ServiceController extends Controller
      */
     public function destroy(Service $service): RedirectResponse
     {
+        if ($service->orders()->exists()) {
+            return redirect()
+                ->route('admin.services.index')
+                ->with('error', 'Layanan tidak dapat dihapus karena sudah dipakai pada pesanan.');
+        }
+
         $service->delete();
 
         return redirect()
