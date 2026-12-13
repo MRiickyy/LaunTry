@@ -1,0 +1,217 @@
+# Gap Analysis: LaunTry vs PRD Aplikasi Web Manajemen Laundry
+
+- **Proyek:** LaunTry (Laravel 13 + Blade + Tailwind)
+- **Dokumen acuan:** PRD Aplikasi Web Manajemen Laundry (Internal) v1.0 (MVP), 13 Desember 2026
+- **Tanggal review:** 13 Desember 2026
+- **Metode:** pembacaan kode (route, controller, model, migration, view, tes), `php artisan route:list`, `php artisan test`
+- **Hasil tes saat review:** 32 tes lulus, 127 assertion
+
+## Ringkasan
+
+Dari **61 butir fungsional** PRD:
+
+| Status | Jumlah |
+|---|---|
+| ✅ Terpenuhi | 3 |
+| ⚠️ Sebagian | 10 |
+| ❌ Belum ada | 48 |
+| **Setara selesai** (⚠️ dihitung 0,5) | **±13%** |
+
+Kesimpulan: proyek masih kerangka awal dan baru mencakup sebagian Fase 1. Modul inti PRD (input pesanan cepat) belum ada. Halaman master layanan sudah punya controller tetapi view-nya belum dibuat sehingga berpotensi error 500.
+
+Legenda status:
+
+- ✅ terpenuhi sesuai PRD
+- ⚠️ sebagian / perlu penyesuaian
+- ❌ belum ada
+- Prioritas: **P0** blocker Fase 1, **P1** Fase 2, **P2** Fase 3, **P3** pasca-MVP
+
+> Catatan: PRD memberi ID `F-8.x` untuk laporan, tetapi butir 5.7 (Dashboard) dan 5.10 (Pengaturan) tidak diberi ID. Di dokumen ini diberi label `D-x` dan `S-x`.
+
+## 5.1 Autentikasi & Keamanan
+
+| ID | Requirement | Status | Gap / bukti | Prioritas |
+|---|---|---|---|---|
+| F-1.1 | Login email/username + password | ⚠️ | Hanya email (`LoginRequest`); tidak ada username | P0 |
+| F-1.2 | Remember me | ✅ | Checkbox "Ingat saya" + `Auth::attempt(..., remember)` | — |
+| F-1.3 | Logout + ubah password | ⚠️ | Logout ada; ubah password belum ada | P0 |
+| F-1.4 | Semua halaman terproteksi | ✅ | Middleware `auth` + `admin`, guest diarahkan ke login | — |
+| F-1.5 | Role owner & staff disiapkan | ✅ | `UserRole::Admin/Staff`; staff sengaja belum diaktifkan | — |
+
+## 5.2 Pesanan (prioritas utama PRD)
+
+| ID | Requirement | Status | Gap / bukti | Prioritas |
+|---|---|---|---|---|
+| F-2.1 | Pilih pelanggan lama / tambah baru di form yang sama | ❌ | Tidak ada form pesanan & modul pelanggan | P0 |
+| F-2.2 | Tambah item layanan + qty + harga otomatis | ❌ | Hanya kolom DB; tidak ada input | P0 |
+| F-2.3 | Multi item per pesanan | ❌ | Skema `orders` = 1 layanan (`service_id`, `quantity`); butuh `order_items` | P0 |
+| F-2.4 | Catatan, diskon nominal/persen, ekspres, antar-jemput | ❌ | Hanya `notes`; diskon/ongkir tidak ada | P0 |
+| F-2.5 | Estimasi selesai otomatis, bisa diubah | ❌ | Kolom ada, tidak ada perhitungan dari durasi layanan | P0 |
+| F-2.6 | Nomor nota otomatis `LDY-YYYYMMDD-XXX` | ❌ | Tidak ada generator; factory pakai `LT-########` | P0 |
+| F-2.7 | Status bayar: Belum / DP / Lunas | ❌ | `PaymentStatus` hanya unpaid/paid | P0 |
+| F-2.8 | Simpan → cetak/bagikan nota + "pesanan baru lagi" | ❌ | Tidak ada alur simpan/nota | P0 |
+| F-2.9 | Daftar + cari + filter status/tanggal/bayar | ⚠️ | Cari, status, bayar ✅; filter tanggal ❌ | P1 |
+| F-2.10 | Alur Diterima → Diproses → Selesai → Diambil (+Batal) | ⚠️ | 7 status; tidak ada "Diantar"; Selesai & Diambil digabung | P0 |
+| F-2.11 | Ubah status satu ketukan, termasuk dari daftar | ❌ | Tidak ada route/aksi ubah status | P0 |
+| F-2.12 | Edit selama belum diambil + riwayat perubahan | ❌ | Tidak ada edit maupun audit trail | P1 |
+| F-2.13 | Pembatalan wajib alasan | ❌ | Enum Batal ada, tanpa aksi/alasan | P0 |
+| F-2.14 | Penanda terlambat & selesai belum diambil | ⚠️ | Badge "Terlambat" ✅; status selesai-belum-diambil tidak dibedakan | P1 |
+
+## 5.3 Pelanggan
+
+| ID | Requirement | Status | Gap / bukti | Prioritas |
+|---|---|---|---|---|
+| F-3.1 | Data nama, HP/WA, alamat, catatan | ❌ | Tidak ada tabel/model `Customer`; identitas disimpan di `orders` | P0 |
+| F-3.2 | Tambah, ubah, cari pelanggan | ❌ | Belum ada CRUD | P0 |
+| F-3.3 | Riwayat pesanan & total transaksi per pelanggan | ❌ | Tidak bisa tanpa relasi customer | P1 |
+| F-3.4 | Tautan cepat WhatsApp dengan pesan siap kirim | ❌ | Belum ada | P1 |
+| F-3.5 | Deteksi duplikasi no. HP | ❌ | Belum ada; mustahil tanpa master pelanggan | P1 |
+
+## 5.4 Master Layanan & Harga
+
+| ID | Requirement | Status | Gap / bukti | Prioritas |
+|---|---|---|---|---|
+| F-4.1 | Kelola nama, satuan (kg/pcs/m²/paket), harga, durasi (jam/hari), aktif | ⚠️ | CRUD + halaman index/create/edit sudah ada ✅; satuan m²/paket belum ada; durasi hanya jam | P0 |
+| F-4.2 | Contoh awal: CKS, Setrika, Dry Clean, Bed Cover, Sepatu, Karpet | ⚠️ | Seeder 6 layanan; belum ada Dry Clean, Sepatu, Karpet | P1 |
+| F-4.3 | Perubahan harga tidak mengubah pesanan lama | ⚠️ | `unit_price` disalin ke order ✅; belum ada snapshot nama layanan di item | P0 |
+
+## 5.5 Pembayaran & Kas Masuk
+
+| ID | Requirement | Status | Gap / bukti | Prioritas |
+|---|---|---|---|---|
+| F-5.1 | Pembayaran per pesanan: tanggal, nominal, metode | ❌ | Tidak ada tabel `payments` | P1 |
+| F-5.2 | Pembayaran bertahap (DP lalu pelunasan) | ❌ | Belum ada | P1 |
+| F-5.3 | Sisa tagihan otomatis + daftar piutang | ❌ | Belum ada | P1 |
+| F-5.4 | Pembayaran otomatis jadi kas masuk | ❌ | Buku kas belum ada | P1 |
+| F-5.5 | Refund/pembatalan tercatat kas keluar + alasan | ❌ | Belum ada | P1 |
+
+## 5.6 Kas & Pengeluaran
+
+| ID | Requirement | Status | Gap / bukti | Prioritas |
+|---|---|---|---|---|
+| F-6.1 | Pengeluaran: tanggal, kategori, nominal, deskripsi, metode, foto bukti | ❌ | Belum ada modul | P1 |
+| F-6.2 | Kategori bawaan (Deterjen, Listrik, Gaji, dll.) + bisa diubah | ❌ | Belum ada | P1 |
+| F-6.3 | Kas masuk lain (mis. modal tambahan) | ❌ | Belum ada | P1 |
+| F-6.4 | Buku kas kronologis + saldo berjalan | ❌ | Belum ada | P1 |
+| F-6.5 | Saldo awal kas dapat diatur | ❌ | Belum ada | P1 |
+| F-6.6 | Tutup kas harian: sistem vs fisik + selisih | ❌ | Belum ada | P1 |
+| F-6.7 | Edit/hapus pengeluaran + audit (soft delete) | ❌ | Belum ada | P1 |
+
+## 5.7 Dashboard (tanpa ID di PRD)
+
+| ID | Requirement | Status | Gap / bukti | Prioritas |
+|---|---|---|---|---|
+| D-1 | Tombol besar "+ Pesanan Baru" | ❌ | Diganti "Unduh laporan" yang `href="#"` (mati) | P0 |
+| D-2 | Ringkasan hari ini: pesanan, pendapatan, pengeluaran, laba | ⚠️ | Hanya jumlah pesanan hari ini | P1 |
+| D-3 | Jumlah pesanan per status | ❌ | Hanya ada di halaman pesanan, bukan dashboard | P2 |
+| D-4 | Total piutang berjalan | ❌ | Belum ada | P2 |
+| D-5 | Daftar pesanan perlu tindakan (siap diambil, terlambat) | ❌ | Yang ada hanya "pesanan terbaru" | P2 |
+| D-6 | Grafik pendapatan 7/30 hari | ⚠️ | Grafik ada tetapi 14 hari fixed (`DashboardController`) | P2 |
+
+## 5.8 Laporan
+
+| ID | Requirement | Status | Gap / bukti | Prioritas |
+|---|---|---|---|---|
+| F-8.1 | Penjualan harian/mingguan/bulanan/kustom | ❌ | Belum ada modul laporan | P2 |
+| F-8.2 | Pesanan per status/layanan + rata-rata nilai | ❌ | Belum ada | P2 |
+| F-8.3 | Pengeluaran per kategori & periode | ❌ | Belum ada | P2 |
+| F-8.4 | Laba rugi sederhana | ❌ | Belum ada | P2 |
+| F-8.5 | Arus kas per periode | ❌ | Belum ada | P2 |
+| F-8.6 | Umur piutang | ❌ | Belum ada | P2 |
+| F-8.7 | Pelanggan teratas/baru/frekuensi | ❌ | Belum ada | P2 |
+| F-8.8 | Layanan terlaris | ❌ | Belum ada | P2 |
+| F-8.9 | Ekspor PDF + Excel/CSV | ❌ | Belum ada | P2 |
+| F-8.10 | Perbandingan periode sebelumnya | ❌ | Belum ada | P2 |
+
+## 5.9 Nota/Struk
+
+| ID | Requirement | Status | Gap / bukti | Prioritas |
+|---|---|---|---|---|
+| F-9.1 | Isi nota lengkap (usaha, item, diskon, dibayar, sisa, estimasi) | ❌ | Belum ada | P0 |
+| F-9.2 | Cetak A5/A4 + thermal 58/80mm via browser | ❌ | Tidak ada print stylesheet | P0 |
+| F-9.3 | Simpan PDF + bagikan via WhatsApp | ❌ | Belum ada | P1 |
+| F-9.4 | Profil usaha (nama, alamat, kontak, logo, footer nota) | ❌ | Belum ada | P0 (dibutuhkan nota) |
+
+## 5.10 Pengaturan (tanpa ID di PRD)
+
+| ID | Requirement | Status | Gap / bukti | Prioritas |
+|---|---|---|---|---|
+| S-1 | Profil usaha, format nomor nota, layanan, kategori, metode bayar, pengguna | ❌ | Belum ada | P2 (format nota P0) |
+| S-2 | Backup & ekspor seluruh data | ❌ | Belum ada | P2 |
+
+## Non-Fungsional
+
+| Aspek | Status | Gap / bukti | Prioritas |
+|---|---|---|---|
+| Performa < 2 detik | ⚠️ | Belum diukur; form pesanan belum ada | P0 (setelah form) |
+| Mobile-first, nyaman 360px, target ketuk ≥44px | ❌ | Sidebar selalu tampil tanpa hamburger; tabel min 960px; tombol ±40px | P0 |
+| Backup harian + draf lokal saat koneksi putus | ❌ | Tidak ada jadwal backup; tidak ada draft | P2 |
+| Keamanan (hash, CSRF, XSS, SQLi, rate limit, sesi) | ✅ | Semua terpenuhi; HTTPS tergantung deploy | — |
+| Kompatibilitas browser & iOS/Android | ⚠️ | Belum diuji lintas browser/perangkat | P2 |
+| Aksesibilitas | ⚠️ | Label form lengkap; kontras/fokus belum diaudit | P2 |
+| Bahasa Indonesia, Rupiah, WIB, dd/mm/yyyy | ⚠️ | UI & Rp ✅; **timezone UTC** (`config/app.php`) dan **locale `en`** (`.env`) | P0 |
+| Skalabilitas 50.000 pesanan | ❌ | Belum diuji; sebagian query pakai `LIKE` tanpa index | P3 |
+| Maintainability | ⚠️ | Struktur rapi; belum modular untuk kas/pelanggan; belum ada cabang | P1 |
+
+## Kriteria Penerimaan
+
+| # | Kriteria | Hasil |
+|---|---|---|
+| 1 | Login + pesanan 2 layanan + pelanggan baru ≤60 detik | ❌ Tidak mungkin (tidak ada form) |
+| 2 | Total, diskon, sisa tagihan benar | ❌ Belum ada |
+| 3 | Perubahan status langsung tercermin di dashboard | ❌ Tidak ada ubah status |
+| 4 | Pembayaran otomatis masuk buku kas | ❌ Belum ada |
+| 5 | Pengeluaran memengaruhi laba rugi | ❌ Belum ada |
+| 6 | Laporan bulanan ekspor PDF & Excel | ❌ Belum ada |
+| 7 | Guest tidak bisa akses halaman/data | ✅ Middleware + semua tes auth lulus |
+| 8 | Nyaman di layar 360px | ❌ Layout belum mobile-first |
+
+## Mapping Fase Rilis PRD
+
+| Fase | Cakupan | Progres |
+|---|---|---|
+| Fase 1 | Login, pelanggan, layanan, input + daftar pesanan, ubah status, nota | **1/7 ✅** (login), layanan ⚠️ (halaman 500), daftar pesanan ✅; input, pelanggan, status, nota ❌ |
+| Fase 2 | Pembayaran, piutang, kas, pengeluaran, tutup kas | **0%** |
+| Fase 3 | Dashboard, laporan, ekspor | **±20%** (dashboard dasar) |
+| Fase 4 | Uji, migrasi data, rilis | **0%** |
+
+## Skema Data vs PRD (bagian 7)
+
+| Entitas PRD | Ada? | Catatan |
+|---|---|---|
+| User | ✅ | Tanpa `username` |
+| Customer | ❌ | Identitas menempel di `orders` (`customer_name`, `customer_phone`) |
+| Service | ✅ | Plus `code`, `category`, `min_quantity` |
+| Order | ⚠️ | Tanpa `customer_id`, `diskon`, `biaya_tambahan`, `dibuat_oleh`; nomor nota belum format PRD |
+| OrderItem | ❌ | Wajib untuk multi-layanan |
+| Payment | ❌ | — |
+| CashTransaction | ❌ | — |
+| ExpenseCategory | ❌ | — |
+| CashClosing | ❌ | — |
+| AuditLog | ❌ | — |
+| BusinessSetting | ❌ | — |
+
+## Backlog P0
+
+1. ~~Lengkapi view layanan (`admin.services.index/create/edit`) → perbaiki halaman 500.~~ **Selesai 13/12/2026** — halaman index/create/edit, menu sidebar, flash message, dan 12 tes fitur.
+2. Rombak skema: `customers`, `order_items`, `discount`, `delivery_fee`, `paid_amount`, `created_by`.
+3. Form input pesanan (pelanggan + multi item + diskon + DP + estimasi) + generator nomor nota.
+4. Aksi ubah status + batal dengan alasan.
+5. Nota (A5/thermal) + profil usaha.
+6. Set `APP_TIMEZONE=Asia/Jakarta`, `APP_LOCALE=id`, rapikan layout 360px.
+7. Ubah password + tes fitur untuk layanan & pembuatan pesanan.
+
+## Catatan Verifikasi
+
+- Halaman layanan sudah dilengkapi (`admin.services.index/create/edit`), tersedia di sidebar, dan dicakup 12 tes fitur.
+- Database lokal (MySQL `launtry`) tidak aktif saat review, sehingga data aktual tidak diperiksa; analisis skema berdasarkan migration.
+- Seeder layanan berisi 6 layanan: CKS Reguler, CKS Ekspres, Cuci Kering Lipat, Setrika Uap Kiloan, Bed Cover, Jas & Kebaya.
+- Belum ada tes untuk modul layanan dan pembuatan pesanan.
+
+## Log Perubahan
+
+- **13/12/2026** — P0 #1 selesai: halaman master layanan (index, create, edit), menu "Layanan" di sidebar, flash message admin, guard hapus layanan yang sudah dipakai pesanan, dan 12 tes fitur.
+
+## Cara Memakai Dokumen Ini
+
+Perbarui kolom `Status` setiap kali sebuah requirement selesai, lalu sesuaikan angka pada bagian **Ringkasan** dan **Mapping Fase Rilis**. Item dianggap selesai hanya jika sudah ada alur UI, validasi, penyimpanan data, dan tes yang mencakupnya.
