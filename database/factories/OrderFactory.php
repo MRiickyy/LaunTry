@@ -4,8 +4,8 @@ namespace Database\Factories;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Models\Customer;
 use App\Models\Order;
-use App\Models\Service;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Carbon;
 
@@ -23,25 +23,34 @@ class OrderFactory extends Factory
     {
         $quantity = fake()->randomFloat(1, 1, 8);
         $unitPrice = fake()->numberBetween(4, 50) * 1000;
+        $subtotal = (int) round($unitPrice * $quantity);
         $receivedAt = Carbon::instance(fake()->dateTimeBetween('-21 days', 'now'));
         $status = fake()->randomElement(OrderStatus::cases());
+        $paymentStatus = fake()->randomElement(PaymentStatus::cases());
 
         return [
             'order_number' => 'LT-'.fake()->unique()->numerify('########'),
-            'customer_name' => fake()->name(),
-            'customer_phone' => fake()->numerify('08##########'),
-            'service_id' => Service::factory(),
-            'quantity' => $quantity,
-            'unit_price' => $unitPrice,
-            'total_price' => (int) round($unitPrice * $quantity),
+            'customer_id' => Customer::factory(),
+            'subtotal' => $subtotal,
+            'discount_type' => null,
+            'discount_value' => 0,
+            'discount_amount' => 0,
+            'delivery_fee' => 0,
+            'total_price' => $subtotal,
+            'paid_amount' => match ($paymentStatus) {
+                PaymentStatus::Paid => $subtotal,
+                PaymentStatus::PartiallyPaid => (int) round($subtotal / 2),
+                PaymentStatus::Unpaid => 0,
+            },
             'status' => $status,
-            'payment_status' => fake()->randomElement(PaymentStatus::cases()),
+            'payment_status' => $paymentStatus,
             'notes' => fake()->optional(0.25)->sentence(),
             'received_at' => $receivedAt,
             'estimated_completed_at' => $receivedAt->copy()->addHours(48),
             'completed_at' => $status === OrderStatus::Completed
                 ? $receivedAt->copy()->addHours(48)
                 : null,
+            'created_by' => null,
         ];
     }
 
@@ -56,12 +65,24 @@ class OrderFactory extends Factory
     }
 
     /**
-     * Indicate that the order has been paid.
+     * Indicate that the order has been paid in full.
      */
     public function paid(): static
     {
         return $this->state(fn (array $attributes): array => [
             'payment_status' => PaymentStatus::Paid,
+            'paid_amount' => $attributes['total_price'],
+        ]);
+    }
+
+    /**
+     * Indicate that the order has been partially paid.
+     */
+    public function partiallyPaid(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'payment_status' => PaymentStatus::PartiallyPaid,
+            'paid_amount' => (int) round($attributes['total_price'] / 2),
         ]);
     }
 
@@ -72,6 +93,7 @@ class OrderFactory extends Factory
     {
         return $this->state(fn (array $attributes): array => [
             'payment_status' => PaymentStatus::Unpaid,
+            'paid_amount' => 0,
         ]);
     }
 }

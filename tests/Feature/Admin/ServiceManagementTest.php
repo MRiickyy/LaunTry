@@ -256,7 +256,16 @@ class ServiceManagementTest extends TestCase
 
         $service = Service::factory()->create();
 
-        Order::factory()->for($service)->create();
+        $order = Order::factory()->create();
+
+        $order->items()->create([
+            'service_id' => $service->id,
+            'service_name' => $service->name,
+            'unit' => $service->unit->value,
+            'quantity' => 1,
+            'unit_price' => $service->price,
+            'subtotal' => $service->price,
+        ]);
 
         $response = $this->actingAs($admin)->delete(route('admin.services.destroy', $service));
 

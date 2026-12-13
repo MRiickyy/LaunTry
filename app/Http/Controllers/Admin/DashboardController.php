@@ -29,33 +29,33 @@ class DashboardController extends Controller
 
         // Pesanan terbaru
         $recentOrders = Order::query()
-            ->with('service')
+            ->with(['customer', 'items'])
             ->latest('received_at')
             ->limit(5)
             ->get()
             ->map(fn ($order) => [
-                'kode'      => $order->order_number,
-                'pelanggan' => $order->customer_name,
-                'info'      => ($order->service?->name ?? '-') . ' · ' . (float) $order->quantity,
-                'status'    => $order->status->label(),
-                'tone'      => match ($order->status) {
+                'kode' => $order->order_number,
+                'pelanggan' => $order->customer?->name ?? '-',
+                'info' => $order->itemsSummary(),
+                'status' => $order->status->label(),
+                'tone' => match ($order->status) {
                     OrderStatus::Completed => 'done',
                     OrderStatus::Cancelled => 'cancelled',
-                    OrderStatus::Received  => 'waiting',
-                    default                => 'progress',
+                    OrderStatus::Received => 'waiting',
+                    default => 'progress',
                 },
-                'total'     => (int) $order->total_price,
-                'waktu'     => $order->received_at->translatedFormat('j M, H:i'),
+                'total' => (int) $order->total_price,
+                'waktu' => $order->received_at->translatedFormat('j M, H:i'),
             ])
             ->all();
 
         return view('admin.dashboard', [
-            'admin'        => $request->user(),
-            'periode'      => $start->translatedFormat('j M') . ' - ' . now()->translatedFormat('j M Y'),
+            'admin' => $request->user(),
+            'periode' => $start->translatedFormat('j M').' - '.now()->translatedFormat('j M Y'),
             'dailyRevenue' => $dailyRevenue,
-            'today'        => now()->toDateString(),
+            'today' => now()->toDateString(),
             'recentOrders' => $recentOrders,
-            'todayCount'   => Order::query()->whereDate('received_at', today())->count(),
+            'todayCount' => Order::query()->whereDate('received_at', today())->count(),
         ]);
     }
 }

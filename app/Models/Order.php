@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\DiscountType;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use Database\Factories\OrderFactory;
@@ -10,21 +11,25 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'order_number',
-    'customer_name',
-    'customer_phone',
-    'service_id',
-    'quantity',
-    'unit_price',
+    'customer_id',
+    'subtotal',
+    'discount_type',
+    'discount_value',
+    'discount_amount',
+    'delivery_fee',
     'total_price',
+    'paid_amount',
     'status',
     'payment_status',
     'notes',
     'received_at',
     'estimated_completed_at',
     'completed_at',
+    'created_by',
 ])]
 class Order extends Model
 {
@@ -32,13 +37,33 @@ class Order extends Model
     use HasFactory;
 
     /**
-     * Get the laundry service associated with the order.
+     * Get the customer that placed the order.
      *
-     * @return BelongsTo<Service, Order>
+     * @return BelongsTo<Customer, Order>
      */
-    public function service(): BelongsTo
+    public function customer(): BelongsTo
     {
-        return $this->belongsTo(Service::class);
+        return $this->belongsTo(Customer::class);
+    }
+
+    /**
+     * Get the service items that belong to the order.
+     *
+     * @return HasMany<OrderItem, Order>
+     */
+    public function items(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    /**
+     * Get the user that created the order.
+     *
+     * @return BelongsTo<User, Order>
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     /**
@@ -55,8 +80,11 @@ class Order extends Model
             $query->where(function (Builder $subQuery) use ($search): void {
                 $subQuery
                     ->where('order_number', 'like', "%{$search}%")
-                    ->orWhere('customer_name', 'like', "%{$search}%")
-                    ->orWhere('customer_phone', 'like', "%{$search}%");
+                    ->orWhereHas('customer', function (Builder $customerQuery) use ($search): void {
+                        $customerQuery
+                            ->where('name', 'like', "%{$search}%")
+                            ->orWhere('phone', 'like', "%{$search}%");
+                    });
             });
         }
 
@@ -114,23 +142,36 @@ class Order extends Model
     }
 
     /**
-     * Format the unit price in Indonesian Rupiah.
+     * Get the outstanding amount that has not been paid yet.
      */
-    public function formattedUnitPrice(): string
+    public function remainingAmount(): int
     {
-        return 'Rp '.number_format($this->unit_price, 0, ',', '.');
+        return max($this->total_price - $this->paid_amount, 0);
     }
 
     /**
-     * Format the order quantity with its service unit.
+     * Format the outstanding amount in Indonesian Rupiah.
      */
-    public function formattedQuantity(): string
+    public function formattedRemaining(): string
     {
-        $value = number_format((float) $this->quantity, 2, '.', '');
-        $formatted = rtrim(rtrim($value, '0'), '.');
-        $unit = $this->service?->unit->shortLabel();
+        return 'Rp '.number_format($this->remainingAmount(), 0, ',', '.');
+    }
 
-        return $unit === null ? $formatted : "{$formatted} {$unit}";
+    /**
+     * Summarize the order items for compact listings.
+     */
+    public function itemsSummary(): string
+    {
+        $firstItem = $this->items->first();
+
+        if ($firstItem === null) {
+            return 'Belum ada item';
+        }
+
+        $summary = $firstItem->service_name.' · '.$firstItem->formattedQuantity();
+        $extraItems = $this->items->count() - 1;
+
+        return $extraItems > 0 ? "{$summary} +{$extraItems} lainnya" : $summary;
     }
 
     /**
@@ -151,9 +192,13 @@ class Order extends Model
     protected function casts(): array
     {
         return [
-            'quantity' => 'decimal:2',
-            'unit_price' => 'integer',
+            'subtotal' => 'integer',
+            'discount_type' => DiscountType::class,
+            'discount_value' => 'integer',
+            'discount_amount' => 'integer',
+            'delivery_fee' => 'integer',
             'total_price' => 'integer',
+            'paid_amount' => 'integer',
             'status' => OrderStatus::class,
             'payment_status' => PaymentStatus::class,
             'received_at' => 'datetime',

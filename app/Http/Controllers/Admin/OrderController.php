@@ -23,7 +23,7 @@ class OrderController extends Controller
         ];
 
         $orders = Order::query()
-            ->with('service')
+            ->with(['customer', 'items'])
             ->filter($filters)
             ->orderByDesc('received_at')
             ->orderByDesc('id')
