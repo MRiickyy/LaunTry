@@ -132,3 +132,258 @@ window.addEventListener('resize', () => {
         document.body.classList.toggle('overflow-hidden', isSidebarOpen());
     }
 });
+
+// Order creation form (only present on the create page).
+const orderForm = document.querySelector('[data-order-form]');
+
+if (orderForm) {
+    const formatRupiah = (value) => `Rp ${Math.round(value).toLocaleString('id-ID')}`;
+
+    const parseNumber = (value) => {
+        const parsed = parseFloat(String(value ?? '').replace(',', '.'));
+
+        return Number.isFinite(parsed) ? parsed : 0;
+    };
+
+    const existingCustomerBlock = orderForm.querySelector('[data-customer-existing]');
+    const newCustomerBlock = orderForm.querySelector('[data-customer-new]');
+    const customerSelect = orderForm.querySelector('#customer_id');
+    const customerNameInput = orderForm.querySelector('#customer_name');
+
+    const syncCustomerMode = () => {
+        const isNew = orderForm.querySelector('[data-customer-mode]:checked')?.value === 'new';
+
+        existingCustomerBlock?.classList.toggle('hidden', isNew);
+        newCustomerBlock?.classList.toggle('hidden', !isNew);
+
+        if (customerSelect) {
+            customerSelect.required = !isNew;
+        }
+
+        if (customerNameInput) {
+            customerNameInput.required = isNew;
+        }
+    };
+
+    orderForm.querySelectorAll('[data-customer-mode]').forEach((input) => {
+        input.addEventListener('change', syncCustomerMode);
+    });
+
+    const itemsContainer = orderForm.querySelector('#order-items');
+    const estimateInput = orderForm.querySelector('[name="estimated_completed_at"]');
+    let estimateManuallyEdited = false;
+
+    const selectedServiceOption = (row) => {
+        const select = row.querySelector('[data-item-service]');
+        const option = select?.selectedOptions?.[0] ?? null;
+
+        return option?.value ? option : null;
+    };
+
+    const formatLocalDateTime = (date) => {
+        const pad = (part) => String(part).padStart(2, '0');
+
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    };
+
+    const updateEstimate = () => {
+        if (!estimateInput || estimateManuallyEdited) {
+            return;
+        }
+
+        let maxHours = 0;
+
+        itemsContainer?.querySelectorAll('.order-item-row').forEach((row) => {
+            const option = selectedServiceOption(row);
+
+            if (option) {
+                maxHours = Math.max(maxHours, parseNumber(option.dataset.estimatedHours));
+            }
+        });
+
+        if (maxHours > 0) {
+            estimateInput.value = formatLocalDateTime(new Date(Date.now() + maxHours * 60 * 60 * 1000));
+        }
+    };
+
+    const recalculate = () => {
+        let subtotal = 0;
+
+        itemsContainer?.querySelectorAll('.order-item-row').forEach((row) => {
+            const option = selectedServiceOption(row);
+            const quantity = parseNumber(row.querySelector('[data-item-quantity]')?.value);
+            const lineTotal = option ? Math.round(parseNumber(option.dataset.price) * quantity) : 0;
+
+            subtotal += lineTotal;
+
+            const subtotalElement = row.querySelector('[data-item-subtotal]');
+
+            if (subtotalElement) {
+                subtotalElement.textContent = formatRupiah(lineTotal);
+            }
+        });
+
+        const discountTypeSelect = orderForm.querySelector('[name="discount_type"]');
+        const discountValue = parseNumber(orderForm.querySelector('[name="discount_value"]')?.value);
+        const discountAmount = discountTypeSelect?.value === 'percent'
+            ? Math.round(subtotal * Math.min(discountValue, 100) / 100)
+            : Math.min(discountValue, subtotal);
+        const deliveryFee = parseNumber(orderForm.querySelector('[name="delivery_fee"]')?.value);
+        const total = Math.max(subtotal - discountAmount + deliveryFee, 0);
+        const paidAmount = parseNumber(orderForm.querySelector('[name="paid_amount"]')?.value);
+
+        const discountLabel = orderForm.querySelector('[data-discount-label]');
+
+        if (discountLabel) {
+            discountLabel.textContent = discountTypeSelect?.selectedOptions?.[0]?.textContent?.trim() ?? 'Nominal (Rp)';
+        }
+
+        const setSummary = (selector, value) => {
+            const element = orderForm.querySelector(selector);
+
+            if (element) {
+                element.textContent = value;
+            }
+        };
+
+        setSummary('[data-summary-subtotal]', formatRupiah(subtotal));
+        setSummary('[data-summary-discount]', `-${formatRupiah(discountAmount)}`);
+        setSummary('[data-summary-delivery]', formatRupiah(deliveryFee));
+        setSummary('[data-summary-total]', formatRupiah(total));
+        setSummary('[data-summary-remaining]', formatRupiah(Math.max(total - paidAmount, 0)));
+    };
+
+    const syncRowMeta = (row) => {
+        const option = selectedServiceOption(row);
+        const unitElement = row.querySelector('[data-item-unit]');
+        const quantityInput = row.querySelector('[data-item-quantity]');
+        const hintElement = row.querySelector('[data-item-min]');
+
+        if (unitElement) {
+            unitElement.textContent = option ? `(${option.dataset.unitLabel ?? ''})` : '';
+        }
+
+        if (quantityInput && option?.dataset.minQuantity) {
+            quantityInput.min = option.dataset.minQuantity;
+        }
+
+        if (hintElement) {
+            hintElement.textContent = option
+                ? `Minimal ${option.dataset.minQuantity} ${option.dataset.unitLabel ?? ''} · ${formatRupiah(parseNumber(option.dataset.price))}/${option.dataset.unitLabel ?? ''}`
+                : 'Pilih layanan untuk melihat harga dan jumlah minimal.';
+        }
+    };
+
+    const reindexRows = () => {
+        itemsContainer?.querySelectorAll('.order-item-row').forEach((row, index) => {
+            const serviceSelect = row.querySelector('[data-item-service]');
+            const quantityInput = row.querySelector('[data-item-quantity]');
+            const serviceLabel = row.querySelector('[data-service-label]');
+            const quantityLabel = row.querySelector('[data-quantity-label]');
+
+            if (serviceSelect) {
+                serviceSelect.name = `items[${index}][service_id]`;
+                serviceSelect.id = `item-service-${index}`;
+            }
+
+            if (quantityInput) {
+                quantityInput.name = `items[${index}][quantity]`;
+                quantityInput.id = `item-quantity-${index}`;
+            }
+
+            if (serviceLabel) {
+                serviceLabel.htmlFor = `item-service-${index}`;
+            }
+
+            if (quantityLabel) {
+                quantityLabel.htmlFor = `item-quantity-${index}`;
+            }
+        });
+    };
+
+    const clearRow = (row) => {
+        row.querySelectorAll('select, input').forEach((element) => {
+            element.value = '';
+        });
+
+        syncRowMeta(row);
+    };
+
+    orderForm.querySelector('[data-add-item]')?.addEventListener('click', () => {
+        const templateRow = itemsContainer?.querySelector('.order-item-row');
+
+        if (!templateRow) {
+            return;
+        }
+
+        const row = templateRow.cloneNode(true);
+        clearRow(row);
+        itemsContainer.appendChild(row);
+        reindexRows();
+        recalculate();
+        row.querySelector('[data-item-service]')?.focus();
+    });
+
+    itemsContainer?.addEventListener('click', (event) => {
+        const removeButton = event.target.closest('[data-remove-item]');
+
+        if (!removeButton) {
+            return;
+        }
+
+        const row = removeButton.closest('.order-item-row');
+
+        if (!row) {
+            return;
+        }
+
+        if (itemsContainer.querySelectorAll('.order-item-row').length > 1) {
+            row.remove();
+        } else {
+            clearRow(row);
+        }
+
+        reindexRows();
+        recalculate();
+        updateEstimate();
+    });
+
+    itemsContainer?.addEventListener('change', (event) => {
+        const row = event.target.closest('.order-item-row');
+
+        if (row && event.target.matches('[data-item-service]')) {
+            syncRowMeta(row);
+            updateEstimate();
+        }
+
+        recalculate();
+    });
+
+    itemsContainer?.addEventListener('input', recalculate);
+
+    orderForm.addEventListener('input', (event) => {
+        if (event.target.name === 'estimated_completed_at') {
+            estimateManuallyEdited = true;
+        }
+
+        if (['discount_type', 'discount_value', 'delivery_fee', 'paid_amount'].includes(event.target.name)) {
+            recalculate();
+        }
+    });
+
+    orderForm.addEventListener('change', (event) => {
+        if (event.target.name === 'discount_type') {
+            recalculate();
+        }
+    });
+
+    orderForm.querySelector('[data-reset-estimate]')?.addEventListener('click', () => {
+        estimateManuallyEdited = false;
+        updateEstimate();
+    });
+
+    syncCustomerMode();
+    itemsContainer?.querySelectorAll('.order-item-row').forEach(syncRowMeta);
+    reindexRows();
+    recalculate();
+}
