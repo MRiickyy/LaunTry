@@ -6,6 +6,16 @@
 @section('page-title', 'Pesanan')
 @section('page-description', 'Riwayat pencucian, status pengerjaan, dan pembayaran pelanggan.')
 
+@section('page-actions')
+    <a href="{{ route('admin.orders.create') }}"
+       class="inline-flex min-h-11 items-center gap-2 rounded-md bg-brand px-3.5 py-2 text-[13px] font-medium text-paper transition hover:bg-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+        </svg>
+        Pesanan Baru
+    </a>
+@endsection
+
 @section('content')
     <dl class="grid grid-cols-2 gap-px border-y border-line bg-line sm:grid-cols-4">
         <x-metric label="Total pesanan" :value="number_format($summary['total'], 0, ',', '.')" :note="$summary['cancelled'].' dibatalkan'" />

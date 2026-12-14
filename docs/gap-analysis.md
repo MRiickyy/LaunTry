@@ -12,12 +12,12 @@ Dari **61 butir fungsional** PRD:
 
 | Status | Jumlah |
 |---|---|
-| ✅ Terpenuhi | 4 |
-| ⚠️ Sebagian | 11 |
-| ❌ Belum ada | 46 |
-| **Setara selesai** (⚠️ dihitung 0,5) | **±16%** |
+| ✅ Terpenuhi | 11 |
+| ⚠️ Sebagian | 14 |
+| ❌ Belum ada | 36 |
+| **Setara selesai** (⚠️ dihitung 0,5) | **±30%** |
 
-Kesimpulan: proyek masih kerangka awal dan baru mencakup sebagian Fase 1. Modul inti PRD (input pesanan cepat) belum ada. Halaman master layanan sudah lengkap, dan skema pesanan sudah mendukung pelanggan serta multi-item, tetapi form input belum dibuat.
+Kesimpulan: proyek masih kerangka awal dan baru mencakup sebagian Fase 1. Modul inti PRD input pesanan sudah tersedia (form pelanggan + multi item + diskon + DP + estimasi + nomor nota). Halaman master layanan dan skema pelanggan/multi-item sudah lengkap; pekerjaan inti Fase 1 berikutnya adalah ubah status dan nota.
 
 Legenda status:
 
@@ -42,14 +42,14 @@ Legenda status:
 
 | ID | Requirement | Status | Gap / bukti | Prioritas |
 |---|---|---|---|---|
-| F-2.1 | Pilih pelanggan lama / tambah baru di form yang sama | ❌ | Tidak ada form pesanan & modul pelanggan | P0 |
-| F-2.2 | Tambah item layanan + qty + harga otomatis | ❌ | Hanya kolom DB; tidak ada input | P0 |
-| F-2.3 | Multi item per pesanan | ❌ | Skema `order_items` sudah ada; form input multi-item belum | P0 |
-| F-2.4 | Catatan, diskon nominal/persen, ekspres, antar-jemput | ❌ | Kolom diskon dan `delivery_fee` sudah ada; input/UI belum | P0 |
-| F-2.5 | Estimasi selesai otomatis, bisa diubah | ❌ | Kolom ada, tidak ada perhitungan dari durasi layanan | P0 |
-| F-2.6 | Nomor nota otomatis `LDY-YYYYMMDD-XXX` | ❌ | Tidak ada generator; factory pakai `LT-########` | P0 |
-| F-2.7 | Status bayar: Belum / DP / Lunas | ❌ | `paid_amount` dan status `partial` sudah ada; pilihan DP saat input belum | P0 |
-| F-2.8 | Simpan → cetak/bagikan nota + "pesanan baru lagi" | ❌ | Tidak ada alur simpan/nota | P0 |
+| F-2.1 | Pilih pelanggan lama / tambah baru di form yang sama | ✅ | Form pesanan: pelanggan terdaftar atau pelanggan baru inline | P0 |
+| F-2.2 | Tambah item layanan + qty + harga otomatis | ✅ | Harga & subtotal dihitung server dari master layanan (snapshot) | P0 |
+| F-2.3 | Multi item per pesanan | ✅ | Baris item dinamis (maks. 20) tersimpan di `order_items` | P0 |
+| F-2.4 | Catatan, diskon nominal/persen, ekspres, antar-jemput | ⚠️ | Catatan, diskon nominal/persen, dan biaya antar-jemput ✅; ekspres khusus belum ada (estimasi bisa dipercepat manual) | P0 |
+| F-2.5 | Estimasi selesai otomatis, bisa diubah | ✅ | Otomatis dari durasi layanan terlama sejak diterima; bisa diubah sebelum simpan | P0 |
+| F-2.6 | Nomor nota otomatis `LDY-YYYYMMDD-XXX` | ✅ | Generator urut per hari di `Order::generateOrderNumber()` | P0 |
+| F-2.7 | Status bayar: Belum / DP / Lunas | ✅ | `paid_amount` saat input; status terisi otomatis dari nominal | P0 |
+| F-2.8 | Simpan → cetak/bagikan nota + "pesanan baru lagi" | ⚠️ | Simpan → daftar pesanan dengan nomor nota + tombol Pesanan Baru ✅; cetak/bagikan nota menunggu P0 #5 | P0 |
 | F-2.9 | Daftar + cari + filter status/tanggal/bayar | ⚠️ | Cari, status, bayar ✅; filter tanggal ❌ | P1 |
 | F-2.10 | Alur Diterima → Diproses → Selesai → Diambil (+Batal) | ⚠️ | 7 status; tidak ada "Diantar"; Selesai & Diambil digabung | P0 |
 | F-2.11 | Ubah status satu ketukan, termasuk dari daftar | ❌ | Tidak ada route/aksi ubah status | P0 |
@@ -62,7 +62,7 @@ Legenda status:
 | ID | Requirement | Status | Gap / bukti | Prioritas |
 |---|---|---|---|---|
 | F-3.1 | Data nama, HP/WA, alamat, catatan | ⚠️ | Tabel/model `Customer` sudah ada; CRUD/UI belum | P0 |
-| F-3.2 | Tambah, ubah, cari pelanggan | ❌ | Belum ada CRUD | P0 |
+| F-3.2 | Tambah, ubah, cari pelanggan | ⚠️ | Tambah pelanggan baru lewat form pesanan ✅; ubah/cari & halaman CRUD pelanggan belum | P0 |
 | F-3.3 | Riwayat pesanan & total transaksi per pelanggan | ❌ | Tidak bisa tanpa relasi customer | P1 |
 | F-3.4 | Tautan cepat WhatsApp dengan pesan siap kirim | ❌ | Belum ada | P1 |
 | F-3.5 | Deteksi duplikasi no. HP | ❌ | Belum ada; mustahil tanpa master pelanggan | P1 |
@@ -101,7 +101,7 @@ Legenda status:
 
 | ID | Requirement | Status | Gap / bukti | Prioritas |
 |---|---|---|---|---|
-| D-1 | Tombol besar "+ Pesanan Baru" | ❌ | Diganti "Unduh laporan" yang `href="#"` (mati) | P0 |
+| D-1 | Tombol besar "+ Pesanan Baru" | ✅ | Tombol Pesanan Baru di dashboard dan daftar pesanan menuju form input | P0 |
 | D-2 | Ringkasan hari ini: pesanan, pendapatan, pengeluaran, laba | ⚠️ | Hanya jumlah pesanan hari ini | P1 |
 | D-3 | Jumlah pesanan per status | ❌ | Hanya ada di halaman pesanan, bukan dashboard | P2 |
 | D-4 | Total piutang berjalan | ❌ | Belum ada | P2 |
@@ -157,8 +157,8 @@ Legenda status:
 
 | # | Kriteria | Hasil |
 |---|---|---|
-| 1 | Login + pesanan 2 layanan + pelanggan baru ≤60 detik | ❌ Tidak mungkin (tidak ada form) |
-| 2 | Total, diskon, sisa tagihan benar | ❌ Belum ada |
+| 1 | Login + pesanan 2 layanan + pelanggan baru ≤60 detik | ⚠️ | Form mendukung 2 layanan + pelanggan baru inline; durasi ≤60 detik belum diukur formal |
+| 2 | Total, diskon, sisa tagihan benar | ✅ | Dihitung server (snapshot harga) dan dicakup tes pembuatan pesanan |
 | 3 | Perubahan status langsung tercermin di dashboard | ❌ Tidak ada ubah status |
 | 4 | Pembayaran otomatis masuk buku kas | ❌ Belum ada |
 | 5 | Pengeluaran memengaruhi laba rugi | ❌ Belum ada |
@@ -170,7 +170,7 @@ Legenda status:
 
 | Fase | Cakupan | Progres |
 |---|---|---|
-| Fase 1 | Login, pelanggan, layanan, input + daftar pesanan, ubah status, nota | **2/7 ✅** (login, layanan), daftar pesanan ✅; input, pelanggan, status, nota ❌ |
+| Fase 1 | Login, pelanggan, layanan, input + daftar pesanan, ubah status, nota | **4/7 ✅** (login, layanan, input + daftar pesanan), pelanggan baru via form ✅; halaman pelanggan, ubah status, nota ❌ |
 | Fase 2 | Pembayaran, piutang, kas, pengeluaran, tutup kas | **0%** |
 | Fase 3 | Dashboard, laporan, ekspor | **±20%** (dashboard dasar) |
 | Fase 4 | Uji, migrasi data, rilis | **0%** |
@@ -195,7 +195,7 @@ Legenda status:
 
 1. ~~Lengkapi view layanan (`admin.services.index/create/edit`) → perbaiki halaman 500.~~ **Selesai 13/12/2026** — halaman index/create/edit, menu sidebar, flash message, dan 12 tes fitur.
 2. ~~Rombak skema: `customers`, `order_items`, `discount`, `delivery_fee`, `paid_amount`, `created_by`.~~ **Selesai 13/12/2026** — migrasi + backfill data lama, model/factory/seeder, tampilan daftar pesanan, dan tes.
-3. Form input pesanan (pelanggan + multi item + diskon + DP + estimasi) + generator nomor nota.
+3. ~~Form input pesanan (pelanggan + multi item + diskon + DP + estimasi) + generator nomor nota.~~ **Selesai 14/12/2026** — halaman pesanan baru (pelanggan lama/baru inline, multi item dengan snapshot harga, diskon nominal/persen, biaya antar-jemput, status bayar otomatis dari DP, estimasi otomatis/manual), generator `LDY-YYYYMMDD-XXX`, dan 11 tes pembuatan pesanan.
 4. Aksi ubah status + batal dengan alasan.
 5. Nota (A5/thermal) + profil usaha.
 6. Set `APP_TIMEZONE=Asia/Jakarta`, `APP_LOCALE=id`, rapikan layout 360px.
@@ -207,12 +207,13 @@ Legenda status:
 - Migrasi backfill diuji dengan data lama pada SQLite sementara: 3 pesanan → 2 pelanggan, 3 `order_items`, `paid_amount` benar, dan kolom legacy terhapus.
 - Database lokal (MySQL `launtry`) tidak aktif saat review, sehingga data aktual tidak diperiksa; analisis skema berdasarkan migration.
 - Seeder layanan berisi 6 layanan: CKS Reguler, CKS Ekspres, Cuci Kering Lipat, Setrika Uap Kiloan, Bed Cover, Jas & Kebaya.
-- Belum ada tes untuk modul layanan dan pembuatan pesanan.
+- Tes pembuatan pesanan mencakup pelanggan terdaftar/baru, multi item, diskon nominal/persen, DP/lunas, estimasi otomatis/manual, nomor nota berurutan, dan penolakan validasi (qty minimal, layanan nonaktif, bayar melebihi total, diskon melebihi subtotal).
 
 ## Log Perubahan
 
 - **13/12/2026** — P0 #1 selesai: halaman master layanan (index, create, edit), menu "Layanan" di sidebar, flash message admin, guard hapus layanan yang sudah dipakai pesanan, dan 12 tes fitur.
 - **13/12/2026** — P0 #2 selesai: tabel `customers` dan `order_items`, kolom diskon/`delivery_fee`/`paid_amount`/`created_by` pada `orders`, migrasi backfill data lama, status pembayaran `partial`, pembaruan daftar pesanan & dashboard, dan tes.
+- **14/12/2026** — P0 #3 selesai: form input pesanan baru (pelanggan lama/baru inline, multi item dinamis dengan snapshot harga, diskon nominal/persen, biaya antar-jemput, DP dengan status bayar otomatis, estimasi selesai otomatis/manual), tombol Pesanan Baru di dashboard & daftar, generator nomor nota `LDY-YYYYMMDD-XXX`, dan 11 tes fitur pembuatan pesanan.
 
 ## Cara Memakai Dokumen Ini
 

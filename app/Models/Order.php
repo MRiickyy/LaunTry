@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 #[Fillable([
     'order_number',
@@ -131,6 +132,28 @@ class Order extends Model
             'completed' => $countFor([OrderStatus::Completed]),
             'cancelled' => $countFor([OrderStatus::Cancelled]),
         ];
+    }
+
+    /**
+     * Generate the next sequential receipt number for the given date.
+     */
+    public static function generateOrderNumber(?Carbon $date = null): string
+    {
+        $date ??= now();
+        $prefix = 'LDY-'.$date->format('Ymd').'-';
+
+        $sequence = static::query()
+            ->where('order_number', 'like', "{$prefix}%")
+            ->count() + 1;
+
+        $orderNumber = $prefix.str_pad((string) $sequence, 3, '0', STR_PAD_LEFT);
+
+        while (static::query()->where('order_number', $orderNumber)->exists()) {
+            $sequence++;
+            $orderNumber = $prefix.str_pad((string) $sequence, 3, '0', STR_PAD_LEFT);
+        }
+
+        return $orderNumber;
     }
 
     /**
