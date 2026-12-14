@@ -9,6 +9,7 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Service;
 use App\Models\User;
+use Database\Seeders\OrderSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -224,5 +225,21 @@ class OrderHistoryTest extends TestCase
             'completed' => 1,
             'cancelled' => 1,
         ]);
+    }
+
+    /**
+     * Ensure sample orders are not seeded in production.
+     */
+    public function test_order_seeder_is_skipped_in_production(): void
+    {
+        $this->app->detectEnvironment(fn (): string => 'production');
+
+        $this->artisan('db:seed', [
+            '--class' => OrderSeeder::class,
+            '--force' => true,
+        ])->assertSuccessful();
+
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertDatabaseCount('customers', 0);
     }
 }

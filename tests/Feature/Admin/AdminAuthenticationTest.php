@@ -211,4 +211,19 @@ class AdminAuthenticationTest extends TestCase
             'is_active' => true,
         ]);
     }
+
+    /**
+     * Ensure the admin seeder does not create a known-password account in production.
+     */
+    public function test_admin_seeder_is_skipped_in_production(): void
+    {
+        $this->app->detectEnvironment(fn (): string => 'production');
+
+        $this->artisan('db:seed', [
+            '--class' => AdminSeeder::class,
+            '--force' => true,
+        ])->assertSuccessful();
+
+        $this->assertDatabaseCount('users', 0);
+    }
 }
