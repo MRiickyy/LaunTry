@@ -263,8 +263,12 @@ if (orderForm) {
             unitElement.textContent = option ? `(${option.dataset.unitLabel ?? ''})` : '';
         }
 
-        if (quantityInput && option?.dataset.minQuantity) {
-            quantityInput.min = option.dataset.minQuantity;
+        if (quantityInput) {
+            const isIntegerUnit = option && ['pcs', 'set'].includes(option.dataset.unitLabel ?? '');
+
+            quantityInput.step = isIntegerUnit ? '1' : '0.1';
+            quantityInput.min = option?.dataset.minQuantity ?? '0';
+            quantityInput.inputMode = isIntegerUnit ? 'numeric' : 'decimal';
         }
 
         if (hintElement) {

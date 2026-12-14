@@ -362,6 +362,32 @@ class OrderCreationTest extends TestCase
     }
 
     /**
+     * Ensure fractional quantities are rejected for countable (pcs/set) services.
+     */
+    public function test_order_creation_rejects_fractional_quantities_for_pcs_services(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $customer = Customer::factory()->create();
+
+        $service = Service::factory()->create([
+            'unit' => ServiceUnit::Pcs,
+            'price' => 15000,
+            'min_quantity' => 1,
+        ]);
+
+        $response = $this->actingAs($admin)->post(route('admin.orders.store'), $this->orderPayload([
+            'customer_id' => $customer->id,
+            'items' => [
+                ['service_id' => $service->id, 'quantity' => 1.5],
+            ],
+        ]));
+
+        $response->assertSessionHasErrors(['items.0.quantity']);
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertDatabaseCount('order_items', 0);
+    }
+
+    /**
      * Build a default order payload for creation tests.
      *
      * @param  array<string, mixed>  $overrides
