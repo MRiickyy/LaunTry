@@ -52,6 +52,6 @@ class DashboardTest extends TestCase
         $response->assertSee('LT-2026-9301');
         $response->assertSee('Cuci Kering Setrika Reguler');
         $response->assertSee('3.5 kg');
-        $response->assertSee('Rp24.500');
+        $response->assertSee('Rp 24.500');
     }
 }

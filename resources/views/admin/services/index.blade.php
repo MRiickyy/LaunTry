@@ -2,10 +2,11 @@
 
 @section('title', 'Master Layanan')
 @section('page-title', 'Master Layanan')
+@section('page-description', 'Atur harga, satuan, dan durasi layanan yang tampil saat pesanan dibuat.')
 
 @section('page-actions')
     <a href="{{ route('admin.services.create') }}"
-       class="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-sky-600/30">
+       class="inline-flex min-h-11 items-center gap-2 rounded-md bg-brand px-3.5 py-2 text-[13px] font-medium text-paper transition hover:bg-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30">
         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M12 5v14M5 12h14" stroke-linecap="round" />
         </svg>
@@ -14,251 +15,215 @@
 @endsection
 
 @section('content')
-    <div class="mx-auto max-w-7xl space-y-6">
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div class="flex items-start justify-between gap-3">
-                    <div>
-                        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Total Layanan</p>
-                        <p class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{{ number_format($summary['total'], 0, ',', '.') }}</p>
-                    </div>
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                            <path d="M4 11V5a1 1 0 0 1 1-1h6l9 9-7 7-9-9Z" stroke-linejoin="round" />
-                            <circle cx="8.5" cy="8.5" r="1.25" />
-                        </svg>
-                    </span>
-                </div>
-                <p class="mt-2 text-xs text-slate-500">Seluruh layanan yang terdaftar</p>
-            </section>
+    <dl class="grid grid-cols-3 gap-px border-y border-line bg-line">
+        <x-metric label="Total layanan" :value="number_format($summary['total'], 0, ',', '.')" note="Terdaftar" />
+        <x-metric label="Layanan aktif" :value="number_format($summary['active'], 0, ',', '.')" note="Tampil saat pesanan" />
+        <x-metric label="Nonaktif" :value="number_format($summary['inactive'], 0, ',', '.')" note="Disembunyikan" />
+    </dl>
 
-            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div class="flex items-start justify-between gap-3">
-                    <div>
-                        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Layanan Aktif</p>
-                        <p class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{{ number_format($summary['active'], 0, ',', '.') }}</p>
-                    </div>
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                            <circle cx="12" cy="12" r="8.25" />
-                            <path d="m8.5 12.25 2.25 2.25 4.75-5" stroke-linecap="round" stroke-linejoin="round" />
+    <section class="mt-8">
+        <form method="GET" action="{{ route('admin.services.index') }}"
+              class="grid gap-3 border-b border-line pb-5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_170px_150px_auto] lg:items-end">
+            <div>
+                <label for="search" class="block text-[11px] font-medium text-muted">Cari layanan</label>
+                <div class="relative mt-1.5">
+                    <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <circle cx="11" cy="11" r="6.25" />
+                            <path d="m15.75 15.75 3.5 3.5" stroke-linecap="round" />
                         </svg>
                     </span>
+                    <input
+                        id="search"
+                        name="search"
+                        type="search"
+                        value="{{ $filters['search'] }}"
+                        placeholder="Kode atau nama layanan"
+                        class="block h-11 w-full rounded-md border border-line-strong bg-paper py-2 pl-9 pr-3 text-[13px] text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                    >
                 </div>
-                <p class="mt-2 text-xs text-slate-500">Tersedia saat input pesanan</p>
-            </section>
+            </div>
 
-            <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div class="flex items-start justify-between gap-3">
-                    <div>
-                        <p class="text-xs font-medium uppercase tracking-wide text-slate-400">Layanan Nonaktif</p>
-                        <p class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{{ number_format($summary['inactive'], 0, ',', '.') }}</p>
-                    </div>
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                            <circle cx="12" cy="12" r="8.25" />
-                            <path d="M9.5 9.5v5M14.5 9.5v5" stroke-linecap="round" />
-                        </svg>
-                    </span>
-                </div>
-                <p class="mt-2 text-xs text-slate-500">Disembunyikan dari daftar pilihan</p>
-            </section>
+            <div>
+                <label for="category" class="block text-[11px] font-medium text-muted">Kategori</label>
+                <select
+                    id="category"
+                    name="category"
+                    class="mt-1.5 block h-11 w-full rounded-md border border-line-strong bg-paper px-3 text-[13px] text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                >
+                    <option value="">Semua kategori</option>
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->value }}" @selected($filters['category'] === $category->value)>{{ $category->label() }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div>
+                <label for="status" class="block text-[11px] font-medium text-muted">Status</label>
+                <select
+                    id="status"
+                    name="status"
+                    class="mt-1.5 block h-11 w-full rounded-md border border-line-strong bg-paper px-3 text-[13px] text-ink focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                >
+                    <option value="">Semua status</option>
+                    <option value="active" @selected($filters['status'] === 'active')>Aktif</option>
+                    <option value="inactive" @selected($filters['status'] === 'inactive')>Nonaktif</option>
+                </select>
+            </div>
+
+            <div class="flex items-center gap-2 sm:col-span-2 lg:col-span-1">
+                <button type="submit"
+                        class="inline-flex h-11 flex-1 cursor-pointer items-center justify-center rounded-md bg-ink px-4 text-[13px] font-medium text-paper transition hover:bg-ink-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 lg:flex-none">
+                    Terapkan
+                </button>
+                <a href="{{ route('admin.services.index') }}"
+                   class="inline-flex h-11 flex-1 items-center justify-center rounded-md border border-line-strong bg-paper px-4 text-[13px] font-medium text-ink-soft transition hover:bg-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 lg:flex-none">
+                    Reset
+                </a>
+            </div>
+        </form>
+    </section>
+
+    <section class="mt-6">
+        <div class="flex flex-wrap items-end justify-between gap-3 pb-3">
+            <div>
+                <h2 class="text-[15px] font-semibold text-ink">Daftar layanan</h2>
+                <p class="mt-1 text-xs text-muted">Menampilkan {{ number_format($services->total(), 0, ',', '.') }} layanan</p>
+            </div>
+
+            @if (collect($filters)->filter()->isNotEmpty())
+                <a href="{{ route('admin.services.index') }}" class="inline-flex min-h-11 items-center text-xs font-medium text-muted underline decoration-line-strong underline-offset-4 transition hover:text-ink">
+                    Hapus filter
+                </a>
+            @endif
         </div>
 
-        <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <form method="GET" action="{{ route('admin.services.index') }}" class="flex flex-col gap-3 lg:flex-row lg:items-end">
-                <div class="flex-1">
-                    <label for="search" class="block text-sm font-medium text-slate-700">Cari Layanan</label>
-                    <div class="relative mt-1.5">
-                        <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <circle cx="11" cy="11" r="6.25" />
-                                <path d="m15.75 15.75 3.5 3.5" stroke-linecap="round" />
-                            </svg>
-                        </span>
-                        <input
-                            id="search"
-                            name="search"
-                            type="search"
-                            value="{{ $filters['search'] }}"
-                            placeholder="Kode atau nama layanan"
-                            class="block w-full rounded-xl border border-slate-300 bg-white py-2.5 pr-3.5 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 focus:outline-none"
-                        >
-                    </div>
-                </div>
+        <div class="hidden overflow-x-auto border-y border-line md:block">
+            <table class="w-full text-left">
+                <thead>
+                    <tr class="border-b border-line">
+                        <th scope="col" class="py-2.5 pr-4 text-[11px] font-medium text-muted">Layanan</th>
+                        <th scope="col" class="hidden py-2.5 pr-4 text-[11px] font-medium text-muted md:table-cell">Kategori</th>
+                        <th scope="col" class="py-2.5 pr-4 text-right text-[11px] font-medium text-muted">Harga</th>
+                        <th scope="col" class="hidden py-2.5 pr-4 text-[11px] font-medium text-muted lg:table-cell">Estimasi</th>
+                        <th scope="col" class="hidden py-2.5 pr-4 text-right text-[11px] font-medium text-muted xl:table-cell">Min. order</th>
+                        <th scope="col" class="py-2.5 pr-4 text-[11px] font-medium text-muted">Status</th>
+                        <th scope="col" class="py-2.5 text-right text-[11px] font-medium text-muted">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($services as $service)
+                        <tr class="border-b border-line/70 align-top transition-colors last:border-0 hover:bg-wash/60">
+                            <td class="py-3.5 pr-4">
+                                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                                    <p class="text-[13px] font-medium text-ink">{{ $service->name }}</p>
+                                    <span class="font-mono text-[10px] tracking-wide text-muted">{{ $service->code }}</span>
+                                </div>
+                                @if ($service->description)
+                                    <p class="mt-1 max-w-[300px] truncate text-[11px] text-muted" title="{{ $service->description }}">{{ $service->description }}</p>
+                                @endif
+                            </td>
 
-                <div class="lg:w-56">
-                    <label for="category" class="block text-sm font-medium text-slate-700">Kategori</label>
-                    <select
-                        id="category"
-                        name="category"
-                        class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 focus:outline-none"
-                    >
-                        <option value="">Semua kategori</option>
-                        @foreach ($categories as $category)
-                            <option value="{{ $category->value }}" @selected($filters['category'] === $category->value)>{{ $category->label() }}</option>
-                        @endforeach
-                    </select>
-                </div>
+                            <td class="hidden whitespace-nowrap py-3.5 pr-4 text-xs text-ink-soft md:table-cell">
+                                {{ $service->category->label() }}
+                            </td>
 
-                <div class="lg:w-44">
-                    <label for="status" class="block text-sm font-medium text-slate-700">Status</label>
-                    <select
-                        id="status"
-                        name="status"
-                        class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 focus:outline-none"
-                    >
-                        <option value="">Semua status</option>
-                        <option value="active" @selected($filters['status'] === 'active')>Aktif</option>
-                        <option value="inactive" @selected($filters['status'] === 'inactive')>Nonaktif</option>
-                    </select>
-                </div>
+                            <td class="whitespace-nowrap py-3.5 pr-4 text-right align-top">
+                                <p class="text-[13px] font-medium text-ink tabular-nums">{{ $service->formattedPrice() }}</p>
+                                <p class="mt-0.5 text-[11px] text-muted">per {{ $service->unit->shortLabel() }}</p>
+                            </td>
 
-                <div class="flex items-center gap-2">
-                    <button
-                        type="submit"
-                        class="inline-flex flex-1 cursor-pointer items-center justify-center rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700 focus:ring-2 focus:ring-sky-600/30 focus:outline-none lg:flex-none"
-                    >
-                        Terapkan
-                    </button>
-                    <a
-                        href="{{ route('admin.services.index') }}"
-                        class="inline-flex flex-1 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 lg:flex-none"
-                    >
-                        Reset
-                    </a>
-                </div>
-            </form>
-        </section>
+                            <td class="hidden whitespace-nowrap py-3.5 pr-4 text-xs text-ink-soft lg:table-cell">{{ $service->formattedDuration() }}</td>
 
-        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
-                <div>
-                    <h2 class="text-base font-semibold text-slate-900">Daftar Layanan</h2>
-                    <p class="mt-0.5 text-xs text-slate-500">Menampilkan {{ number_format($services->total(), 0, ',', '.') }} layanan</p>
-                </div>
-                @if (collect($filters)->filter()->isNotEmpty())
-                    <span class="inline-flex items-center rounded-full bg-sky-50 px-2.5 py-1 text-xs font-medium text-sky-700">Filter aktif</span>
-                @endif
-            </div>
+                            <td class="hidden whitespace-nowrap py-3.5 pr-4 text-right text-xs text-ink-soft tabular-nums xl:table-cell">
+                                {{ $service->formattedMinQuantity() }} {{ $service->unit->shortLabel() }}
+                            </td>
 
-            <div class="overflow-x-auto">
-                <table class="min-w-[960px] divide-y divide-slate-200 text-sm">
-                    <thead class="bg-slate-50">
-                        <tr>
-                            <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Layanan</th>
-                            <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Kategori</th>
-                            <th scope="col" class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">Harga</th>
-                            <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Estimasi</th>
-                            <th scope="col" class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">Min. Order</th>
-                            <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Status</th>
-                            <th scope="col" class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">Aksi</th>
+                            <td class="whitespace-nowrap py-3.5 pr-4">
+                                <x-status :tone="$service->is_active ? 'emerald' : 'slate'">
+                                    {{ $service->is_active ? 'Aktif' : 'Nonaktif' }}
+                                </x-status>
+                            </td>
+
+                            <td class="whitespace-nowrap py-3.5">
+                                <x-service-actions :service="$service" class="justify-end" />
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @forelse ($services as $service)
-                            <tr class="align-top transition hover:bg-slate-50/80">
-                                <td class="px-5 py-4">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <p class="font-semibold text-slate-900">{{ $service->name }}</p>
-                                        <span class="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-medium tracking-wide text-slate-500">{{ $service->code }}</span>
-                                    </div>
-                                    @if ($service->description)
-                                        <p class="mt-1 max-w-72 truncate text-xs text-slate-500" title="{{ $service->description }}">{{ $service->description }}</p>
-                                    @endif
-                                </td>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="py-16">
+                                @if (collect($filters)->filter()->isNotEmpty())
+                                    <x-empty-state
+                                        title="Tidak ada layanan yang cocok"
+                                        description="Coba ubah kata kunci atau filter yang digunakan."
+                                        :action-href="route('admin.services.index')"
+                                        action-label="Hapus filter"
+                                    />
+                                @else
+                                    <x-empty-state
+                                        title="Belum ada layanan"
+                                        description="Tambahkan layanan pertama agar bisa dipakai pada pesanan."
+                                        :action-href="route('admin.services.create')"
+                                        action-label="Tambah Layanan"
+                                        action-variant="primary"
+                                    />
+                                @endif
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
 
-                                <td class="whitespace-nowrap px-5 py-4">
-                                    <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">{{ $service->category->label() }}</span>
-                                </td>
+        <ul class="divide-y divide-line border-y border-line md:hidden">
+            @forelse ($services as $service)
+                <li class="py-4">
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                                <p class="text-[13px] font-medium text-ink">{{ $service->name }}</p>
+                                <span class="font-mono text-[10px] tracking-wide text-muted">{{ $service->code }}</span>
+                            </div>
+                            @if ($service->description)
+                                <p class="mt-1 line-clamp-2 text-[11px] text-muted">{{ $service->description }}</p>
+                            @endif
+                            <p class="mt-1.5 text-[11px] text-muted">{{ $service->category->label() }}</p>
+                        </div>
+                        <div class="shrink-0 text-right">
+                            <p class="text-[13px] font-medium text-ink tabular-nums">{{ $service->formattedPrice() }}</p>
+                            <p class="mt-0.5 text-[11px] text-muted">per {{ $service->unit->shortLabel() }}</p>
+                        </div>
+                    </div>
 
-                                <td class="whitespace-nowrap px-5 py-4 text-right">
-                                    <p class="font-semibold text-slate-900">{{ $service->formattedPrice() }}</p>
-                                    <p class="mt-0.5 text-xs text-slate-500">per {{ $service->unit->shortLabel() }}</p>
-                                </td>
+                    <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                        <x-status :tone="$service->is_active ? 'emerald' : 'slate'">
+                            {{ $service->is_active ? 'Aktif' : 'Nonaktif' }}
+                        </x-status>
+                        <x-service-actions :service="$service" class="justify-end" />
+                    </div>
+                </li>
+            @empty
+                <li class="py-14">
+                    @if (collect($filters)->filter()->isNotEmpty())
+                        <x-empty-state
+                            title="Tidak ada layanan yang cocok"
+                            description="Coba ubah kata kunci atau filter yang digunakan."
+                            :action-href="route('admin.services.index')"
+                            action-label="Hapus filter"
+                        />
+                    @else
+                        <x-empty-state
+                            title="Belum ada layanan"
+                            description="Tambahkan layanan pertama agar bisa dipakai pada pesanan."
+                            :action-href="route('admin.services.create')"
+                            action-label="Tambah Layanan"
+                            action-variant="primary"
+                        />
+                    @endif
+                </li>
+            @endforelse
+        </ul>
 
-                                <td class="whitespace-nowrap px-5 py-4 text-slate-700">{{ $service->formattedDuration() }}</td>
-
-                                <td class="whitespace-nowrap px-5 py-4 text-right text-slate-700">
-                                    {{ $service->formattedMinQuantity() }} {{ $service->unit->shortLabel() }}
-                                </td>
-
-                                <td class="whitespace-nowrap px-5 py-4">
-                                    <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset {{ $service->is_active ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-slate-100 text-slate-600 ring-slate-200' }}">
-                                        <span class="h-1.5 w-1.5 rounded-full {{ $service->is_active ? 'bg-emerald-500' : 'bg-slate-400' }}"></span>
-                                        {{ $service->is_active ? 'Aktif' : 'Nonaktif' }}
-                                    </span>
-                                </td>
-
-                                <td class="whitespace-nowrap px-5 py-4">
-                                    <div class="flex items-center justify-end gap-3">
-                                        <a href="{{ route('admin.services.edit', $service) }}" class="text-xs font-semibold text-sky-700 hover:text-sky-800">
-                                            Edit
-                                        </a>
-
-                                        <form method="POST" action="{{ route('admin.services.toggle-status', $service) }}">
-                                            @csrf
-                                            @method('PATCH')
-                                            <button
-                                                type="submit"
-                                                class="cursor-pointer text-xs font-semibold {{ $service->is_active ? 'text-amber-700 hover:text-amber-800' : 'text-emerald-700 hover:text-emerald-800' }}"
-                                            >
-                                                {{ $service->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
-                                            </button>
-                                        </form>
-
-                                        <form
-                                            method="POST"
-                                            action="{{ route('admin.services.destroy', $service) }}"
-                                            onsubmit="return confirm('Hapus layanan ini? Tindakan ini tidak bisa dibatalkan.')"
-                                        >
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="cursor-pointer text-xs font-semibold text-rose-600 hover:text-rose-700">
-                                                Hapus
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="7" class="px-5 py-14 text-center">
-                                    <div class="mx-auto flex max-w-sm flex-col items-center">
-                                        <span class="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
-                                            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                                <path d="M4 11V5a1 1 0 0 1 1-1h6l9 9-7 7-9-9Z" stroke-linejoin="round" />
-                                                <circle cx="8.5" cy="8.5" r="1.25" />
-                                            </svg>
-                                        </span>
-                                        <p class="mt-4 text-sm font-medium text-slate-900">
-                                            {{ collect($filters)->filter()->isNotEmpty() ? 'Tidak ada layanan yang cocok' : 'Belum ada layanan' }}
-                                        </p>
-                                        <p class="mt-1 text-sm text-slate-500">
-                                            {{ collect($filters)->filter()->isNotEmpty() ? 'Coba ubah kata kunci atau filter yang digunakan.' : 'Tambahkan layanan pertama agar bisa dipakai pada pesanan.' }}
-                                        </p>
-                                        @if (collect($filters)->filter()->isNotEmpty())
-                                            <a href="{{ route('admin.services.index') }}" class="mt-4 inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50">
-                                                Hapus filter
-                                            </a>
-                                        @else
-                                            <a href="{{ route('admin.services.create') }}" class="mt-4 inline-flex items-center justify-center rounded-xl bg-sky-600 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-sky-700">
-                                                Tambah Layanan
-                                            </a>
-                                        @endif
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            @if ($services->hasPages())
-                <div class="border-t border-slate-200 px-5 py-4">
-                    {{ $services->links() }}
-                </div>
-            @endif
-        </section>
-    </div>
+        <x-pagination :paginator="$services" label="layanan" />
+    </section>
 @endsection
