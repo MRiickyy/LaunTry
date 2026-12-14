@@ -39,22 +39,27 @@ class DashboardController extends Controller
                 'info' => $order->itemsSummary(),
                 'status' => $order->status->label(),
                 'tone' => match ($order->status) {
-                    OrderStatus::Completed => 'done',
-                    OrderStatus::Cancelled => 'cancelled',
-                    OrderStatus::Received => 'waiting',
-                    default => 'progress',
+                    OrderStatus::Received => 'slate',
+                    OrderStatus::Washing => 'sky',
+                    OrderStatus::Drying => 'amber',
+                    OrderStatus::Ironing => 'violet',
+                    OrderStatus::Ready => 'emerald',
+                    OrderStatus::Completed => 'teal',
+                    OrderStatus::Cancelled => 'rose',
                 },
                 'total' => (int) $order->total_price,
-                'waktu' => $order->received_at->translatedFormat('j M, H:i'),
+                'waktu' => $order->received_at->copy()->locale('id')->translatedFormat('j M, H:i'),
             ])
             ->all();
 
         return view('admin.dashboard', [
             'admin' => $request->user(),
-            'periode' => $start->translatedFormat('j M').' - '.now()->translatedFormat('j M Y'),
+            'periode' => $start->copy()->locale('id')->translatedFormat('j M').' - '.now()->locale('id')->translatedFormat('j M Y'),
             'dailyRevenue' => $dailyRevenue,
             'today' => now()->toDateString(),
+            'totalRevenue' => array_sum($dailyRevenue),
             'recentOrders' => $recentOrders,
+            'summary' => Order::statusSummary(),
             'todayCount' => Order::query()->whereDate('received_at', today())->count(),
         ]);
     }

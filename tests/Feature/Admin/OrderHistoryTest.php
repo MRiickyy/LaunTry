@@ -65,7 +65,7 @@ class OrderHistoryTest extends TestCase
         $response = $this->actingAs($admin)->get(route('admin.orders.index'));
 
         $response->assertOk();
-        $response->assertSee('Daftar Pesanan');
+        $response->assertSee('Daftar pesanan');
         $response->assertSee($order->order_number);
         $response->assertSee('Rina Kartika');
         $response->assertSee('0812-3456-7890');
