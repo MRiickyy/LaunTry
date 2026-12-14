@@ -7,6 +7,7 @@ use App\Enums\ServiceUnit;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
+use Illuminate\Validation\Rules\Unique;
 
 class ServiceRequest extends FormRequest
 {
@@ -33,7 +34,7 @@ class ServiceRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, array<int, string|Enum|\Illuminate\Validation\Rules\Unique>>
+     * @return array<string, array<int, string|Enum|Unique>>
      */
     public function rules(): array
     {

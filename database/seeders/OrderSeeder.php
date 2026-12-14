@@ -12,10 +12,16 @@ use Illuminate\Database\Seeder;
 class OrderSeeder extends Seeder
 {
     /**
-     * Seed sample laundry orders to populate the order history page.
+     * Seed sample laundry orders for local and test environments only.
      */
     public function run(): void
     {
+        if (app()->isProduction()) {
+            $this->command?->warn('OrderSeeder dilewati di produksi karena hanya berisi data demo.');
+
+            return;
+        }
+
         $services = Service::query()
             ->whereIn('code', [
                 'CKS-REG',
