@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\DiscountType;
+use App\Enums\ServiceUnit;
 use App\Models\Service;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
@@ -127,6 +128,14 @@ class OrderStoreRequest extends FormRequest
                     $validator->errors()->add(
                         "items.{$index}.quantity",
                         "Jumlah minimal untuk {$service->name} adalah {$service->formattedMinQuantity()} {$service->unit->shortLabel()}.",
+                    );
+                }
+
+                if (in_array($service->unit, [ServiceUnit::Pcs, ServiceUnit::Set], true)
+                    && floor($quantity) !== $quantity) {
+                    $validator->errors()->add(
+                        "items.{$index}.quantity",
+                        "Jumlah untuk {$service->name} harus bilangan bulat karena satuannya {$service->unit->shortLabel()}.",
                     );
                 }
 

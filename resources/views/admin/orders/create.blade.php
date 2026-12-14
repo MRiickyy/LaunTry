@@ -160,7 +160,7 @@
                                     <label for="item-quantity-{{ $index }}" data-quantity-label class="block text-[11px] font-medium text-muted">
                                         Jumlah <span data-item-unit class="text-muted/80">{{ $selectedService ? '('.$selectedService->unit->shortLabel().')' : '' }}</span>
                                     </label>
-                                    <input id="item-quantity-{{ $index }}" name="items[{{ $index }}][quantity]" data-item-quantity type="number" step="0.01" min="0.01" inputmode="decimal" value="{{ $item['quantity'] ?? '' }}" placeholder="0" required class="{{ $inputClasses('items.'.$index.'.quantity') }} mt-1.5">
+                                    <input id="item-quantity-{{ $index }}" name="items[{{ $index }}][quantity]" data-item-quantity type="number" step="0.1" min="0" inputmode="decimal" value="{{ $item['quantity'] ?? '' }}" placeholder="0" required class="{{ $inputClasses('items.'.$index.'.quantity') }} mt-1.5">
                                 </div>
 
                                 <div class="flex items-end justify-between gap-3 sm:col-span-2 sm:justify-end">
