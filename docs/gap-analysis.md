@@ -17,7 +17,7 @@ Dari **61 butir fungsional** PRD:
 | ❌ Belum ada | 36 |
 | **Setara selesai** (⚠️ dihitung 0,5) | **±30%** |
 
-Kesimpulan: proyek masih kerangka awal dan baru mencakup sebagian Fase 1. Modul inti PRD input pesanan sudah tersedia (form pelanggan + multi item + diskon + DP + estimasi + nomor nota). Halaman master layanan dan skema pelanggan/multi-item sudah lengkap; pekerjaan inti Fase 1 berikutnya adalah ubah status dan nota.
+Kesimpulan: proyek masih kerangka awal dan baru mencakup sebagian Fase 1. Modul inti PRD input pesanan sudah tersedia (form pelanggan + multi item + diskon + DP + estimasi + nomor nota). Halaman master layanan dan skema pelanggan/multi-item sudah lengkap; pekerjaan inti Fase 1 berikutnya adalah ubah status pesanan dan manajemen akun staf oleh owner. Nota ditunda karena belum diperlukan untuk saat ini.
 
 Legenda status:
 
@@ -49,7 +49,7 @@ Legenda status:
 | F-2.5 | Estimasi selesai otomatis, bisa diubah | ✅ | Otomatis dari durasi layanan terlama sejak diterima; bisa diubah sebelum simpan | P0 |
 | F-2.6 | Nomor nota otomatis `LDY-YYYYMMDD-XXX` | ✅ | Generator urut per hari di `Order::generateOrderNumber()` | P0 |
 | F-2.7 | Status bayar: Belum / DP / Lunas | ✅ | `paid_amount` saat input; status terisi otomatis dari nominal | P0 |
-| F-2.8 | Simpan → cetak/bagikan nota + "pesanan baru lagi" | ⚠️ | Simpan → daftar pesanan dengan nomor nota + tombol Pesanan Baru ✅; cetak/bagikan nota menunggu P0 #5 | P0 |
+| F-2.8 | Simpan → cetak/bagikan nota + "pesanan baru lagi" | ⚠️ | Simpan → daftar pesanan dengan nomor nota + tombol Pesanan Baru ✅; cetak/bagikan nota ditunda — belum diperlukan untuk saat ini (keputusan 14/12/2026) | P0 |
 | F-2.9 | Daftar + cari + filter status/tanggal/bayar | ⚠️ | Cari, status, bayar ✅; filter tanggal ❌ | P1 |
 | F-2.10 | Alur Diterima → Diproses → Selesai → Diambil (+Batal) | ⚠️ | 7 status; tidak ada "Diantar"; Selesai & Diambil digabung | P0 |
 | F-2.11 | Ubah status satu ketukan, termasuk dari daftar | ❌ | Tidak ada route/aksi ubah status | P0 |
@@ -127,10 +127,10 @@ Legenda status:
 
 | ID | Requirement | Status | Gap / bukti | Prioritas |
 |---|---|---|---|---|
-| F-9.1 | Isi nota lengkap (usaha, item, diskon, dibayar, sisa, estimasi) | ❌ | Belum ada | P0 |
-| F-9.2 | Cetak A5/A4 + thermal 58/80mm via browser | ❌ | Tidak ada print stylesheet | P0 |
+| F-9.1 | Isi nota lengkap (usaha, item, diskon, dibayar, sisa, estimasi) | ❌ | Belum ada — **ditunda 14/12/2026**, belum diperlukan untuk saat ini | P0 |
+| F-9.2 | Cetak A5/A4 + thermal 58/80mm via browser | ❌ | Tidak ada print stylesheet — ditunda bersama F-9.1 | P0 |
 | F-9.3 | Simpan PDF + bagikan via WhatsApp | ❌ | Belum ada | P1 |
-| F-9.4 | Profil usaha (nama, alamat, kontak, logo, footer nota) | ❌ | Belum ada | P0 (dibutuhkan nota) |
+| F-9.4 | Profil usaha (nama, alamat, kontak, logo, footer nota) | ❌ | Belum ada — ditunda bersama nota | P0 (dibutuhkan nota) |
 
 ## 5.10 Pengaturan (tanpa ID di PRD)
 
@@ -170,7 +170,7 @@ Legenda status:
 
 | Fase | Cakupan | Progres |
 |---|---|---|
-| Fase 1 | Login, pelanggan, layanan, input + daftar pesanan, ubah status, nota | **4/7 ✅** (login, layanan, input + daftar pesanan), pelanggan baru via form ✅; halaman pelanggan, ubah status, nota ❌ |
+| Fase 1 | Login, pelanggan, layanan, input + daftar pesanan, ubah status, nota | **4/7 ✅** (login, layanan, input + daftar pesanan), pelanggan baru via form ✅; ubah status ❌ (berikutnya); nota ditunda — tidak diperlukan untuk saat ini |
 | Fase 2 | Pembayaran, piutang, kas, pengeluaran, tutup kas | **0%** |
 | Fase 3 | Dashboard, laporan, ekspor | **±20%** (dashboard dasar) |
 | Fase 4 | Uji, migrasi data, rilis | **0%** |
@@ -197,9 +197,10 @@ Legenda status:
 2. ~~Rombak skema: `customers`, `order_items`, `discount`, `delivery_fee`, `paid_amount`, `created_by`.~~ **Selesai 13/12/2026** — migrasi + backfill data lama, model/factory/seeder, tampilan daftar pesanan, dan tes.
 3. ~~Form input pesanan (pelanggan + multi item + diskon + DP + estimasi) + generator nomor nota.~~ **Selesai 14/12/2026** — halaman pesanan baru (pelanggan lama/baru inline, multi item dengan snapshot harga, diskon nominal/persen, biaya antar-jemput, status bayar otomatis dari DP, estimasi otomatis/manual), generator `LDY-YYYYMMDD-XXX`, dan 11 tes pembuatan pesanan.
 4. Aksi ubah status + batal dengan alasan.
-5. Nota (A5/thermal) + profil usaha.
+5. ~~Nota (A5/thermal) + profil usaha.~~ **Ditunda 14/12/2026** — belum diperlukan untuk saat ini; dikerjakan lagi bila kebutuhan nota muncul.
 6. Set `APP_TIMEZONE=Asia/Jakarta`, `APP_LOCALE=id`, rapikan layout 360px.
-7. Ubah password + tes fitur untuk layanan & pembuatan pesanan.
+7. Ubah password + tes fitur untuk layanan & pembuatan pesanan. _(Tes layanan dan pembuatan pesanan sudah selesai; ubah password belum.)_
+8. Manajemen akun staf oleh owner — akun utama berstatus pemilik (`owner`) dapat membuat, mengubah, menonaktifkan, dan mereset kata sandi akun staf; akun non-owner tidak dapat mengelola pengguna lain. Role `owner` ditambahkan di atas role `admin`/`staff` yang ada (saat ini `canAccessAdmin()` hanya mengizinkan admin aktif), termasuk proteksi agar akun owner tidak terhapus atau terkunci. **Pengganti prioritas nota; dikerjakan setelah P0 #4.**
 
 ## Catatan Verifikasi
 
@@ -214,6 +215,7 @@ Legenda status:
 - **13/12/2026** — P0 #1 selesai: halaman master layanan (index, create, edit), menu "Layanan" di sidebar, flash message admin, guard hapus layanan yang sudah dipakai pesanan, dan 12 tes fitur.
 - **13/12/2026** — P0 #2 selesai: tabel `customers` dan `order_items`, kolom diskon/`delivery_fee`/`paid_amount`/`created_by` pada `orders`, migrasi backfill data lama, status pembayaran `partial`, pembaruan daftar pesanan & dashboard, dan tes.
 - **14/12/2026** — P0 #3 selesai: form input pesanan baru (pelanggan lama/baru inline, multi item dinamis dengan snapshot harga, diskon nominal/persen, biaya antar-jemput, DP dengan status bayar otomatis, estimasi selesai otomatis/manual), tombol Pesanan Baru di dashboard & daftar, generator nomor nota `LDY-YYYYMMDD-XXX`, dan 11 tes fitur pembuatan pesanan.
+- **14/12/2026** — Keputusan prioritas: nota (backlog #5, F-9.1/F-9.2/F-9.4) ditunda karena belum diperlukan untuk saat ini. Sebagai gantinya ditambahkan backlog #8: manajemen akun staf oleh akun utama berstatus owner, dikerjakan setelah P0 #4.
 
 ## Cara Memakai Dokumen Ini
 
