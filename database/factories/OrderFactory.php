@@ -50,6 +50,12 @@ class OrderFactory extends Factory
             'completed_at' => $status === OrderStatus::Completed
                 ? $receivedAt->copy()->addHours(48)
                 : null,
+            'cancelled_at' => $status === OrderStatus::Cancelled
+                ? $receivedAt->copy()->addHours(24)
+                : null,
+            'cancellation_reason' => $status === OrderStatus::Cancelled
+                ? 'Pelanggan membatalkan pesanan.'
+                : null,
             'created_by' => null,
         ];
     }
@@ -61,6 +67,19 @@ class OrderFactory extends Factory
     {
         return $this->state(fn (array $attributes): array => [
             'status' => $status,
+        ]);
+    }
+
+    /**
+     * Indicate that the order has been cancelled with a reason.
+     */
+    public function cancelled(string $reason = 'Pelanggan membatalkan pesanan.'): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'status' => OrderStatus::Cancelled,
+            'cancelled_at' => now(),
+            'cancellation_reason' => $reason,
+            'completed_at' => null,
         ]);
     }
 

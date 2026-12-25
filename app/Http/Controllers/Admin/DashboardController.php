@@ -38,15 +38,7 @@ class DashboardController extends Controller
                 'pelanggan' => $order->customer?->name ?? '-',
                 'info' => $order->itemsSummary(),
                 'status' => $order->status->label(),
-                'tone' => match ($order->status) {
-                    OrderStatus::Received => 'slate',
-                    OrderStatus::Washing => 'sky',
-                    OrderStatus::Drying => 'amber',
-                    OrderStatus::Ironing => 'violet',
-                    OrderStatus::Ready => 'emerald',
-                    OrderStatus::Completed => 'teal',
-                    OrderStatus::Cancelled => 'rose',
-                },
+                'tone' => $order->status->tone(),
                 'total' => (int) $order->total_price,
                 'waktu' => $order->received_at->copy()->locale('id')->translatedFormat('j M, H:i'),
             ])

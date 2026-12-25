@@ -103,7 +103,7 @@
         </div>
 
         <div class="hidden overflow-x-auto border-y border-line md:block">
-            <table class="w-full min-w-[680px] text-left">
+            <table class="w-full min-w-[780px] text-left">
                 <thead>
                     <tr class="border-b border-line">
                         <th scope="col" class="py-2.5 pr-4 text-[11px] font-medium text-muted">Pesanan</th>
@@ -111,7 +111,8 @@
                         <th scope="col" class="hidden py-2.5 pr-4 text-[11px] font-medium text-muted lg:table-cell">Layanan</th>
                         <th scope="col" class="py-2.5 pr-4 text-right text-[11px] font-medium text-muted">Total</th>
                         <th scope="col" class="py-2.5 pr-4 text-[11px] font-medium text-muted">Status</th>
-                        <th scope="col" class="hidden py-2.5 text-right text-[11px] font-medium text-muted md:table-cell">Pembayaran</th>
+                        <th scope="col" class="hidden py-2.5 pr-4 text-right text-[11px] font-medium text-muted md:table-cell">Pembayaran</th>
+                        <th scope="col" class="py-2.5 text-right text-[11px] font-medium text-muted">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -167,18 +168,29 @@
                                 <x-order-status :status="$order->status" />
                                 @if ($order->status === OrderStatus::Completed && $order->completed_at)
                                     <p class="mt-1 text-[11px] text-muted">Selesai {{ $order->completed_at->format('d/m H:i') }}</p>
+                                @elseif ($order->status === OrderStatus::Cancelled)
+                                    <p class="mt-1 max-w-[220px] whitespace-normal text-[11px] leading-relaxed text-muted">
+                                        <span class="font-medium text-rose-700">Dibatalkan{{ $order->cancelled_at ? ' '.$order->cancelled_at->format('d/m H:i') : '' }}</span>
+                                        @if ($order->cancellation_reason)
+                                            <span class="mt-0.5 line-clamp-2 block break-words" title="{{ $order->cancellation_reason }}">{{ $order->cancellation_reason }}</span>
+                                        @endif
+                                    </p>
                                 @elseif ($order->status->isInProgress() && $order->estimated_completed_at)
                                     <p class="mt-1 text-[11px] text-muted">Est. {{ $order->estimated_completed_at->format('d/m H:i') }}</p>
                                 @endif
                             </td>
 
-                            <td class="hidden whitespace-nowrap py-3.5 text-right align-top md:table-cell">
+                            <td class="hidden whitespace-nowrap py-3.5 pr-4 text-right align-top md:table-cell">
                                 <x-payment-status :status="$order->payment_status" />
+                            </td>
+
+                            <td class="py-3.5 text-right align-top">
+                                <x-order-status-actions :order="$order" class="justify-end" />
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-16">
+                            <td colspan="7" class="py-16">
                                 @if (collect($filters)->filter()->isNotEmpty())
                                     <x-empty-state
                                         title="Tidak ada pesanan yang cocok"
@@ -234,6 +246,17 @@
                             <span class="text-[11px] text-muted">Est. {{ $order->estimated_completed_at->format('d/m H:i') }}</span>
                         @endif
                     </div>
+
+                    @if ($order->status === OrderStatus::Cancelled)
+                        <div class="mt-1.5 text-[11px] leading-relaxed text-muted">
+                            <span class="font-medium text-rose-700">Dibatalkan{{ $order->cancelled_at ? ' '.$order->cancelled_at->format('d/m H:i') : '' }}</span>
+                            @if ($order->cancellation_reason)
+                                <span class="block break-words">{{ $order->cancellation_reason }}</span>
+                            @endif
+                        </div>
+                    @endif
+
+                    <x-order-status-actions :order="$order" class="mt-3" />
 
                     @if ($order->items->isNotEmpty())
                         <div class="mt-2.5 space-y-1 border-t border-line/70 pt-2.5">
