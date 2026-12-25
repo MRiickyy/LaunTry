@@ -71,6 +71,57 @@ class ConfirmationDialogTest extends TestCase
     }
 
     /**
+     * Ensure the order "Opsi" panel opens as a popup dialog instead of an inline dropdown.
+     */
+    public function test_order_options_are_shown_in_a_popup_dialog(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        Order::factory()->create([
+            'order_number' => 'LDY-20261225-302',
+            'status' => OrderStatus::Received,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.orders.index'));
+
+        $response->assertOk();
+        $response->assertSee('data-options-trigger', false);
+        $response->assertSee('aria-haspopup="dialog"', false);
+        $response->assertSee('data-options-dialog', false);
+        $response->assertSee('aria-label="Opsi pesanan LDY-20261225-302"', false);
+        $response->assertSee('data-options-close', false);
+        $response->assertSee('Status saat ini');
+        $response->assertDontSee('<details', false);
+        $response->assertDontSee('data-open-on-load', false);
+    }
+
+    /**
+     * Ensure order option dialogs reopen automatically after a validation error.
+     */
+    public function test_order_options_dialog_reopens_after_a_validation_error(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $order = Order::factory()->create([
+            'order_number' => 'LDY-20261225-303',
+            'status' => OrderStatus::Ironing,
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->followingRedirects()
+            ->from(route('admin.orders.index'))
+            ->patch(route('admin.orders.update-status', $order), [
+                'status' => OrderStatus::Cancelled->value,
+                'cancellation_reason' => '',
+                'order_id' => $order->id,
+            ]);
+
+        $response->assertOk();
+        $response->assertSee('Alasan pembatalan wajib diisi.');
+        $response->assertSee('data-open-on-load', false);
+    }
+
+    /**
      * Ensure order status options and cancellation ask for confirmation in the dialog.
      */
     public function test_order_option_actions_use_the_confirmation_dialog(): void

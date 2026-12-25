@@ -245,6 +245,7 @@ class OrderStatusUpdateTest extends TestCase
         $response->assertOk();
         $response->assertSee('Alasan pembatalan wajib diisi.');
         $response->assertSee('LDY-20261225-101');
+        $response->assertSee('data-open-on-load', false);
         $this->assertSame(OrderStatus::Ironing, $order->refresh()->status);
     }
 

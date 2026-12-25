@@ -35,11 +35,13 @@
     }
 }
 
-[data-confirm-dialog][open] {
+[data-confirm-dialog][open],
+[data-options-dialog][open] {
     animation: confirm-dialog-in 140ms ease-out;
 }
 
-[data-confirm-dialog]::backdrop {
+[data-confirm-dialog]::backdrop,
+[data-options-dialog]::backdrop {
     background-color: rgb(27 36 31 / 0.45);
     animation: confirm-dialog-backdrop-in 140ms ease-out;
 }
@@ -68,7 +70,9 @@
 
 @media (prefers-reduced-motion: reduce) {
     [data-confirm-dialog][open],
-    [data-confirm-dialog]::backdrop {
+    [data-options-dialog][open],
+    [data-confirm-dialog]::backdrop,
+    [data-options-dialog]::backdrop {
         animation: none;
     }
 }

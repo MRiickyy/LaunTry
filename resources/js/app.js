@@ -505,3 +505,41 @@ if (typeof HTMLDialogElement !== 'undefined' && confirmDialog instanceof HTMLDia
         }
     });
 }
+
+// Order options dialog for the "Opsi" button next to the one-tap status action.
+document.querySelectorAll('[data-options-trigger]').forEach((trigger) => {
+    const optionsDialog = trigger
+        .closest('[data-order-actions]')
+        ?.querySelector('[data-options-dialog]');
+
+    if (typeof HTMLDialogElement === 'undefined' || !(optionsDialog instanceof HTMLDialogElement)) {
+        return;
+    }
+
+    trigger.addEventListener('click', () => {
+        optionsDialog.showModal();
+        optionsDialog.querySelector('[data-options-close]')?.focus();
+    });
+
+    optionsDialog.querySelectorAll('[data-options-close]').forEach((button) => {
+        button.addEventListener('click', () => {
+            optionsDialog.close('cancel');
+        });
+    });
+
+    optionsDialog.addEventListener('click', (event) => {
+        if (event.target === optionsDialog) {
+            optionsDialog.close('cancel');
+        }
+    });
+
+    optionsDialog.addEventListener('close', () => {
+        if (trigger.isConnected) {
+            trigger.focus();
+        }
+    });
+
+    if (optionsDialog.hasAttribute('data-open-on-load') && trigger.offsetParent !== null) {
+        optionsDialog.showModal();
+    }
+});

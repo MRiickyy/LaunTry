@@ -10,12 +10,13 @@
         fn (OrderStatus $target): bool => $target !== $nextStatus && $target !== OrderStatus::Cancelled,
     ));
     $canCancel = $status->canTransitionTo(OrderStatus::Cancelled);
+    $hasOptions = $otherStatuses !== [] || $canCancel;
     $isSubmittedOrder = (string) old('order_id') === (string) $order->id;
     $hasErrorsForOrder = $isSubmittedOrder && $errors->any();
 @endphp
 
-@if ($nextStatus !== null || $otherStatuses !== [] || $canCancel)
-    <div {{ $attributes->merge(['class' => 'flex flex-wrap items-start gap-2']) }}>
+@if ($nextStatus !== null || $hasOptions)
+    <div {{ $attributes->merge(['class' => 'flex flex-wrap items-start gap-2']) }} data-order-actions>
         @if ($nextStatus !== null)
             <form method="POST" action="{{ route('admin.orders.update-status', $order) }}">
                 @csrf
@@ -30,16 +31,42 @@
             </form>
         @endif
 
-        @if ($otherStatuses !== [] || $canCancel)
-            <details class="min-w-0" @if ($hasErrorsForOrder) open @endif>
-                <summary class="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-md border border-line-strong bg-paper px-2.5 text-[12px] font-medium text-ink-soft transition hover:bg-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 [&::-webkit-details-marker]:hidden">
-                    Opsi
-                    <svg class="h-3.5 w-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                </summary>
+        @if ($hasOptions)
+            <button type="button"
+                    data-options-trigger
+                    aria-haspopup="dialog"
+                    class="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-md border border-line-strong bg-paper px-2.5 text-[12px] font-medium text-ink-soft transition hover:bg-wash focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30">
+                Opsi
+                <svg class="h-3.5 w-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </button>
 
-                <div class="mt-2 w-60 max-w-full space-y-3 rounded-md border border-line bg-wash/70 p-3">
+            <dialog data-options-dialog
+                    aria-label="Opsi pesanan {{ $order->order_number }}"
+                    @if ($hasErrorsForOrder) data-open-on-load @endif
+                    class="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm overflow-y-auto rounded-lg border border-line bg-paper p-0 text-ink shadow-[0_24px_60px_-20px_rgba(27,36,31,0.45)]">
+                <div class="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
+                    <div class="min-w-0">
+                        <h2 class="text-[15px] font-semibold leading-snug text-ink">Opsi pesanan</h2>
+                        <p class="mt-0.5 font-mono text-[11px] tracking-wide text-muted">{{ $order->order_number }}</p>
+                    </div>
+                    <button type="button"
+                            data-options-close
+                            aria-label="Tutup opsi pesanan"
+                            class="-mr-1.5 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted transition hover:bg-wash hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="m6 6 12 12M18 6 6 18" stroke-linecap="round" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="space-y-4 px-5 py-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[11px] font-medium text-muted">Status saat ini</span>
+                        <x-order-status :status="$status" />
+                    </div>
+
                     @if ($isSubmittedOrder && $errors->has('status'))
                         <p class="text-[11px] font-medium text-rose-600" role="alert">{{ $errors->first('status') }}</p>
                     @endif
@@ -74,7 +101,7 @@
                     @if ($canCancel)
                         <form method="POST"
                               action="{{ route('admin.orders.update-status', $order) }}"
-                              class="space-y-2 border-t border-line pt-3"
+                              @class(['space-y-2', 'border-t border-line pt-4' => $otherStatuses !== []])
                               data-confirm-title="Batalkan pesanan?"
                               data-confirm-message="Pesanan {{ $order->order_number }} akan dibatalkan. Status yang sudah dibatalkan tidak bisa diubah lagi."
                               data-confirm-action="Batalkan pesanan"
@@ -106,7 +133,7 @@
                         </form>
                     @endif
                 </div>
-            </details>
+            </dialog>
         @endif
     </div>
 @endif
