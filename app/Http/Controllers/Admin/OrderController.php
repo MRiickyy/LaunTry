@@ -7,6 +7,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\OrderStoreRequest;
+use App\Http\Requests\Admin\UpdateOrderStatusRequest;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Service;
@@ -165,5 +166,44 @@ class OrderController extends Controller
         return redirect()
             ->route('admin.orders.index')
             ->with('status', "Pesanan {$order->order_number} berhasil dibuat.");
+    }
+
+    /**
+     * Advance or cancel the specified order status.
+     */
+    public function updateStatus(UpdateOrderStatusRequest $request, Order $order): RedirectResponse
+    {
+        $validated = $request->validated();
+        $targetStatus = OrderStatus::from($validated['status']);
+
+        if (! $order->status->canTransitionTo($targetStatus)) {
+            return redirect()
+                ->back()
+                ->with('error', "Status pesanan tidak dapat diubah dari {$order->status->label()} ke {$targetStatus->label()}.");
+        }
+
+        $updates = [
+            'status' => $targetStatus,
+            'cancelled_at' => null,
+            'cancellation_reason' => null,
+            'completed_at' => null,
+        ];
+
+        if ($targetStatus === OrderStatus::Cancelled) {
+            $updates['cancelled_at'] = now();
+            $updates['cancellation_reason'] = $validated['cancellation_reason'];
+        } elseif ($targetStatus === OrderStatus::Completed) {
+            $updates['completed_at'] = now();
+        }
+
+        $order->update($updates);
+
+        $message = $targetStatus === OrderStatus::Cancelled
+            ? "Pesanan {$order->order_number} telah dibatalkan."
+            : "Status pesanan {$order->order_number} diubah menjadi {$targetStatus->label()}.";
+
+        return redirect()
+            ->back()
+            ->with('status', $message);
     }
 }

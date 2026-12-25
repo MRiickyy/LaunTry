@@ -30,6 +30,8 @@ use Illuminate\Support\Carbon;
     'received_at',
     'estimated_completed_at',
     'completed_at',
+    'cancelled_at',
+    'cancellation_reason',
     'created_by',
 ])]
 class Order extends Model
@@ -227,6 +229,7 @@ class Order extends Model
             'received_at' => 'datetime',
             'estimated_completed_at' => 'datetime',
             'completed_at' => 'datetime',
+            'cancelled_at' => 'datetime',
         ];
     }
 }

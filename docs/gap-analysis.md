@@ -2,9 +2,9 @@
 
 - **Proyek:** LaunTry (Laravel 13 + Blade + Tailwind)
 - **Dokumen acuan:** PRD Aplikasi Web Manajemen Laundry (Internal) v1.0 (MVP), 13 Desember 2026
-- **Tanggal review:** 13 Desember 2026
+- **Tanggal review:** 13 Desember 2026 (diperbarui 25 Desember 2026)
 - **Metode:** pembacaan kode (route, controller, model, migration, view, tes), `php artisan route:list`, `php artisan test`
-- **Hasil tes saat review:** 36 tes lulus, 144 assertion
+- **Verifikasi terakhir:** 25 Desember 2026 — 69 tes lulus, 341 assertion; Pint bersih; `npm run build` sukses
 
 ## Ringkasan
 
@@ -12,12 +12,12 @@ Dari **61 butir fungsional** PRD:
 
 | Status | Jumlah |
 |---|---|
-| ✅ Terpenuhi | 11 |
-| ⚠️ Sebagian | 14 |
-| ❌ Belum ada | 36 |
-| **Setara selesai** (⚠️ dihitung 0,5) | **±30%** |
+| ✅ Terpenuhi | 14 |
+| ⚠️ Sebagian | 13 |
+| ❌ Belum ada | 34 |
+| **Setara selesai** (⚠️ dihitung 0,5) | **±34%** |
 
-Kesimpulan: proyek masih kerangka awal dan baru mencakup sebagian Fase 1. Modul inti PRD input pesanan sudah tersedia (form pelanggan + multi item + diskon + DP + estimasi + nomor nota). Halaman master layanan dan skema pelanggan/multi-item sudah lengkap; pekerjaan inti Fase 1 berikutnya adalah ubah status pesanan dan manajemen akun staf oleh owner. Nota ditunda karena belum diperlukan untuk saat ini.
+Kesimpulan: proyek masih kerangka awal dan baru mencakup sebagian Fase 1. Modul inti PRD input pesanan sudah tersedia (form pelanggan + multi item + diskon + DP + estimasi + nomor nota), dan alur ubah status pesanan + pembatalan beralasan sudah berjalan. Halaman master layanan dan skema pelanggan/multi-item sudah lengkap; pekerjaan inti berikutnya adalah manajemen akun staf oleh owner (Backlog #8) lalu ubah password sendiri (P0 #7). Nota ditunda karena belum diperlukan untuk saat ini.
 
 Legenda status:
 
@@ -51,10 +51,10 @@ Legenda status:
 | F-2.7 | Status bayar: Belum / DP / Lunas | ✅ | `paid_amount` saat input; status terisi otomatis dari nominal | P0 |
 | F-2.8 | Simpan → cetak/bagikan nota + "pesanan baru lagi" | ⚠️ | Simpan → daftar pesanan dengan nomor nota + tombol Pesanan Baru ✅; cetak/bagikan nota ditunda — belum diperlukan untuk saat ini (keputusan 14/12/2026) | P0 |
 | F-2.9 | Daftar + cari + filter status/tanggal/bayar | ⚠️ | Cari, status, bayar ✅; filter tanggal ❌ | P1 |
-| F-2.10 | Alur Diterima → Diproses → Selesai → Diambil (+Batal) | ⚠️ | 7 status; tidak ada "Diantar"; Selesai & Diambil digabung | P0 |
-| F-2.11 | Ubah status satu ketukan, termasuk dari daftar | ❌ | Tidak ada route/aksi ubah status | P0 |
+| F-2.10 | Alur Diterima → Diproses → Selesai → Diambil (+Batal) | ✅ | 7 status dengan transisi eksplisit: maju boleh lompat tahap, tidak bisa mundur, Selesai & Dibatalkan terkunci; tidak ada status "Diantar" terpisah (antar-jemput lewat biaya pengantaran) | P0 |
+| F-2.11 | Ubah status satu ketukan, termasuk dari daftar | ✅ | Tombol satu ketukan di tabel desktop & kartu mobile (`PATCH /admin/orders/{order}/status`) plus opsi lompat tahap; label aksi per tahap; 14 tes fitur + 5 tes unit | P0 |
 | F-2.12 | Edit selama belum diambil + riwayat perubahan | ❌ | Tidak ada edit maupun audit trail | P1 |
-| F-2.13 | Pembatalan wajib alasan | ❌ | Enum Batal ada, tanpa aksi/alasan | P0 |
+| F-2.13 | Pembatalan wajib alasan | ✅ | Form batal wajib alasan (trim, 3–500 karakter); `cancelled_at` + `cancellation_reason` tersimpan, alasan & waktu tampil di daftar; pesanan batal dikecualikan dari pendapatan dashboard | P0 |
 | F-2.14 | Penanda terlambat & selesai belum diambil | ⚠️ | Badge "Terlambat" ✅; status selesai-belum-diambil tidak dibedakan | P1 |
 
 ## 5.3 Pelanggan
@@ -159,7 +159,7 @@ Legenda status:
 |---|---|---|
 | 1 | Login + pesanan 2 layanan + pelanggan baru ≤60 detik | ⚠️ | Form mendukung 2 layanan + pelanggan baru inline; durasi ≤60 detik belum diukur formal |
 | 2 | Total, diskon, sisa tagihan benar | ✅ | Dihitung server (snapshot harga) dan dicakup tes pembuatan pesanan |
-| 3 | Perubahan status langsung tercermin di dashboard | ❌ Tidak ada ubah status |
+| 3 | Perubahan status langsung tercermin di dashboard | ✅ | Ringkasan dashboard & pendapatan 14 hari ikut berubah setelah status diperbarui; pesanan batal tidak dihitung sebagai pendapatan; dicakup tes fitur |
 | 4 | Pembayaran otomatis masuk buku kas | ❌ Belum ada |
 | 5 | Pengeluaran memengaruhi laba rugi | ❌ Belum ada |
 | 6 | Laporan bulanan ekspor PDF & Excel | ❌ Belum ada |
@@ -170,7 +170,7 @@ Legenda status:
 
 | Fase | Cakupan | Progres |
 |---|---|---|
-| Fase 1 | Login, pelanggan, layanan, input + daftar pesanan, ubah status, nota | **4/7 ✅** (login, layanan, input + daftar pesanan), pelanggan baru via form ✅; ubah status ❌ (berikutnya); nota ditunda — tidak diperlukan untuk saat ini |
+| Fase 1 | Login, pelanggan, layanan, input + daftar pesanan, ubah status, nota | **5/7 ✅** (login, layanan, input + daftar pesanan, ubah status), pelanggan baru via form ✅; halaman pelanggan belum; nota ditunda — tidak diperlukan untuk saat ini |
 | Fase 2 | Pembayaran, piutang, kas, pengeluaran, tutup kas | **0%** |
 | Fase 3 | Dashboard, laporan, ekspor | **±20%** (dashboard dasar) |
 | Fase 4 | Uji, migrasi data, rilis | **0%** |
@@ -196,7 +196,7 @@ Legenda status:
 1. ~~Lengkapi view layanan (`admin.services.index/create/edit`) → perbaiki halaman 500.~~ **Selesai 13/12/2026** — halaman index/create/edit, menu sidebar, flash message, dan 12 tes fitur.
 2. ~~Rombak skema: `customers`, `order_items`, `discount`, `delivery_fee`, `paid_amount`, `created_by`.~~ **Selesai 13/12/2026** — migrasi + backfill data lama, model/factory/seeder, tampilan daftar pesanan, dan tes.
 3. ~~Form input pesanan (pelanggan + multi item + diskon + DP + estimasi) + generator nomor nota.~~ **Selesai 14/12/2026** — halaman pesanan baru (pelanggan lama/baru inline, multi item dengan snapshot harga, diskon nominal/persen, biaya antar-jemput, status bayar otomatis dari DP, estimasi otomatis/manual), generator `LDY-YYYYMMDD-XXX`, dan 11 tes pembuatan pesanan.
-4. Aksi ubah status + batal dengan alasan.
+4. ~~Aksi ubah status + batal dengan alasan.~~ **Selesai 25/12/2026** — route `PATCH /admin/orders/{order}/status` + form request; transisi maju satu tahap atau lompat tahap (tidak bisa mundur, Selesai/Dibatalkan terkunci); batal wajib alasan 3–500 karakter dengan `cancelled_at` + `cancellation_reason`; tombol satu ketukan di tabel desktop & kartu mobile dengan panel opsi; dashboard mencerminkan perubahan status; 19 tes baru (14 fitur + 5 unit).
 5. ~~Nota (A5/thermal) + profil usaha.~~ **Ditunda 14/12/2026** — belum diperlukan untuk saat ini; dikerjakan lagi bila kebutuhan nota muncul.
 6. Set `APP_TIMEZONE=Asia/Jakarta`, `APP_LOCALE=id`, rapikan layout 360px.
 7. Ubah password + tes fitur untuk layanan & pembuatan pesanan. _(Tes layanan dan pembuatan pesanan sudah selesai; ubah password belum.)_
@@ -209,6 +209,7 @@ Legenda status:
 - Database lokal (MySQL `launtry`) tidak aktif saat review, sehingga data aktual tidak diperiksa; analisis skema berdasarkan migration.
 - Seeder layanan berisi 6 layanan: CKS Reguler, CKS Ekspres, Cuci Kering Lipat, Setrika Uap Kiloan, Bed Cover, Jas & Kebaya.
 - Tes pembuatan pesanan mencakup pelanggan terdaftar/baru, multi item, diskon nominal/persen, DP/lunas, estimasi otomatis/manual, nomor nota berurutan, dan penolakan validasi (qty minimal, layanan nonaktif, bayar melebihi total, diskon melebihi subtotal).
+- Ubah status pesanan (P0 #4) diuji dengan 14 tes fitur (otorisasi tamu/staf, maju satu ketukan, lompat tahap, tolak mundur, status terminal terkunci, selesai mengisi `completed_at`, batal wajib alasan + trim + batas 3–500 karakter, alasan tampil di daftar, dashboard) dan 5 tes unit transisi status; migrasi menambah `cancelled_at` dan `cancellation_reason` nullable sehingga pesanan batal lama tetap dapat ditampilkan.
 
 ## Log Perubahan
 
@@ -216,6 +217,7 @@ Legenda status:
 - **13/12/2026** — P0 #2 selesai: tabel `customers` dan `order_items`, kolom diskon/`delivery_fee`/`paid_amount`/`created_by` pada `orders`, migrasi backfill data lama, status pembayaran `partial`, pembaruan daftar pesanan & dashboard, dan tes.
 - **14/12/2026** — P0 #3 selesai: form input pesanan baru (pelanggan lama/baru inline, multi item dinamis dengan snapshot harga, diskon nominal/persen, biaya antar-jemput, DP dengan status bayar otomatis, estimasi selesai otomatis/manual), tombol Pesanan Baru di dashboard & daftar, generator nomor nota `LDY-YYYYMMDD-XXX`, dan 11 tes fitur pembuatan pesanan.
 - **14/12/2026** — Keputusan prioritas: nota (backlog #5, F-9.1/F-9.2/F-9.4) ditunda karena belum diperlukan untuk saat ini. Sebagai gantinya ditambahkan backlog #8: manajemen akun staf oleh akun utama berstatus owner, dikerjakan setelah P0 #4.
+- **25/12/2026** — P0 #4 selesai: aksi ubah status pesanan satu ketukan + opsi lompat tahap/batal di daftar desktop & kartu mobile, aturan transisi maju (tidak bisa mundur, Selesai & Dibatalkan terminal), pembatalan wajib alasan (`cancelled_at`, `cancellation_reason`), dan pembaruan dashboard; 14 tes fitur + 5 tes unit baru.
 
 ## Cara Memakai Dokumen Ini
 

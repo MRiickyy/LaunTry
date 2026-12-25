@@ -5,17 +5,16 @@
 - **Analisis requirement rinci:** [`docs/gap-analysis.md`](docs/gap-analysis.md)
 - **Terakhir diperbarui:** 25 Desember 2026
 - **Basis kode:** `origin/main` @ `0413f5e` (merge PR #9)
-- **Verifikasi terakhir:** 50 tes lulus, 215 assertion (14/12/2026); Pint bersih; build aset sukses. Tidak ada PR terbuka per 25/12/2026.
+- **Verifikasi terakhir:** 25 Desember 2026 — 69 tes lulus, 341 assertion; Pint bersih; build aset sukses. Tidak ada PR terbuka per 25/12/2026.
 
 ## Posisi Sekarang
 
-Proyek berada di **Fase 1 (MVP inti)**, tepat setelah penyelesaian P0 #3 (form input pesanan). Yang sudah berjalan: login admin, master layanan, pelanggan (via form pesanan), input + daftar pesanan, penyesuaian waktu/locale, serta perbaikan UI mobile dan performa.
+Proyek berada di **Fase 1 (MVP inti)**, tepat setelah penyelesaian P0 #4 (aksi ubah status pesanan + pembatalan wajib alasan). Yang sudah berjalan: login admin, master layanan, pelanggan (via form pesanan), input + daftar pesanan, ubah status & pembatalan pesanan, penyesuaian waktu/locale, serta perbaikan UI mobile dan performa.
 
 Antrean P0 yang masih tersisa:
 
-1. **P0 #4** — aksi ubah status pesanan + pembatalan wajib alasan _(berikutnya)_.
-2. **Backlog #8** — manajemen akun staf oleh owner (pengganti prioritas nota).
-3. **Sisa P0 #7** — ubah password sendiri.
+1. **Backlog #8** — manajemen akun staf oleh owner _(berikutnya)_.
+2. **Sisa P0 #7** — ubah password sendiri.
 
 **Nota ditunda** sejak 14/12/2026 karena belum diperlukan untuk saat ini; dikerjakan lagi bila kebutuhan muncul.
 
@@ -23,7 +22,7 @@ Antrean P0 yang masih tersisa:
 
 | Fase | Cakupan | Status | Progres |
 |---|---|---|---|
-| **Fase 1 — MVP inti** | login, pelanggan, layanan, input + daftar pesanan, ubah status, nota | 🟡 Berjalan | 4/7 komponen inti selesai (login, layanan, input + daftar pesanan), pelanggan sebagian; ubah status belum; nota ditunda |
+| **Fase 1 — MVP inti** | login, pelanggan, layanan, input + daftar pesanan, ubah status, nota | 🟡 Berjalan | 5/7 komponen inti selesai (login, layanan, input + daftar pesanan, ubah status), pelanggan sebagian; nota ditunda |
 | **Fase 2 — Pembayaran & kas** | pembayaran, piutang, kas masuk/keluar, pengeluaran, tutup kas | ⬜ Belum | 0% |
 | **Fase 3 — Analitik & laporan** | dashboard lengkap, laporan, ekspor | 🟡 Awal | Dashboard dasar (±20%) |
 | **Fase 4 — Uji & rilis** | uji, migrasi data, rilis | ⬜ Belum | 0% |
@@ -35,13 +34,13 @@ Antrean P0 yang masih tersisa:
 | 1 | Lengkapi view layanan (`admin.services.index/create/edit`) | ✅ Selesai (13/12/2026) | CRUD layanan lengkap, menu sidebar, flash message, guard hapus layanan terpakai; 12 tes fitur (PR #1) |
 | 2 | Rombak skema: `customers`, `order_items`, diskon, `delivery_fee`, `paid_amount`, `created_by` | ✅ Selesai (13/12/2026) | Migrasi + backfill data lama, model/factory/seeder, daftar pesanan, tes (PR #2) |
 | 3 | Form input pesanan + generator nomor nota | ✅ Selesai (14/12/2026) | Pelanggan lama/baru inline, multi item (maks. 20), snapshot harga, diskon nominal/persen, biaya antar-jemput, DP → status bayar otomatis, estimasi otomatis/manual, nomor `LDY-YYYYMMDD-XXX`; stepper qty 0,1 (kg/meter) & bulat (pcs/set); 12 tes (PR #7, #8) |
-| 4 | Aksi ubah status + batal dengan alasan | ❌ Belum | Belum ada route/aksi ubah status; enum 7 status & label sudah ada. **Langkah berikutnya** |
+| 4 | Aksi ubah status + batal dengan alasan | ✅ Selesai (25/12/2026) | Route `PATCH /admin/orders/{order}/status` + form request; transisi maju satu tahap/lompat tahap (tidak bisa mundur, Selesai & Dibatalkan terkunci); batal wajib alasan 3–500 karakter dengan `cancelled_at` + `cancellation_reason`; tombol satu ketukan + panel opsi di tabel desktop & kartu mobile; dashboard langsung terbarui; 14 tes fitur + 5 tes unit |
 | 5 | Nota (A5/thermal) + profil usaha | ⏸️ Ditunda (14/12/2026) | Belum diperlukan untuk saat ini; diganti prioritas manajemen akun staf (PR #9) |
 | 6 | `APP_TIMEZONE=Asia/Jakarta`, `APP_LOCALE=id`, layout 360px | ✅ Selesai | Timezone/locale (PR #4); drawer mobile, kartu mobile, target ketuk ≥44px (PR #3); baris di gap-analysis belum dicoret |
 | 7 | Ubah password + tes fitur layanan & pembuatan pesanan | 🟡 Sebagian | Tes layanan ✅ & tes pembuatan pesanan ✅; ubah password sendiri ❌ |
-| 8 | Manajemen akun staf oleh owner | ❌ Belum | Pengganti prioritas nota (PR #9); role `owner` belum ada (`UserRole`: admin, staff); dikerjakan setelah #4 |
+| 8 | Manajemen akun staf oleh owner | ❌ Belum | Pengganti prioritas nota (PR #9); role `owner` belum ada (`UserRole`: admin, staff); **langkah berikutnya** |
 
-Ringkasan P0: **4 selesai, 1 sebagian, 2 belum, 1 ditunda.**
+Ringkasan P0: **5 selesai, 1 sebagian, 1 belum, 1 ditunda.**
 
 ## Detail Fase 1 (MVP Inti)
 
@@ -51,8 +50,8 @@ Ringkasan P0: **4 selesai, 1 sebagian, 2 belum, 1 ditunda.**
 | Master layanan | ✅ | CRUD + toggle aktif/nonaktif; satuan kg/pcs/meter/set; belum ada satuan m²/paket |
 | Pelanggan | 🟡 | Tambah pelanggan baru inline & pilih pelanggan lama di form pesanan; halaman CRUD/cari pelanggan, riwayat, WhatsApp, deteksi duplikat belum (P1) |
 | Input pesanan | ✅ | Form `/admin/orders/create` lengkap (lihat P0 #3); ekspres khusus belum ada (estimasi bisa dipercepat manual) |
-| Daftar & cari pesanan | ✅ Dasar | Cari nomor/nama/HP, filter status & pembayaran; filter tanggal belum (P1) |
-| Ubah status & batal | ❌ | Butuh aksi ubah status satu ketukan (termasuk dari daftar), transisi status, batal wajib alasan (P0 #4) |
+| Daftar & cari pesanan | ✅ Dasar | Cari nomor/nama/HP, filter status & pembayaran; aksi ubah status tersedia di tiap baris/kartu; filter tanggal belum (P1) |
+| Ubah status & batal | ✅ | Tombol satu ketukan di tabel desktop & kartu mobile ("Mulai Cuci" s.d. "Selesaikan"), panel "Opsi" untuk lompat tahap/batal, transisi maju saja & status terminal terkunci, batal wajib alasan, alasan & waktu batal tampil di daftar (P0 #4) |
 | Nota / struk | ⏸️ Ditunda | Simpan → daftar dengan nomor nota + tombol "Pesanan Baru" sudah ada; cetak A5/thermal + profil usaha ditunda |
 | Manajemen akun staf | ❌ | Backlog #8: role `owner` di atas `admin`/`staff`, owner kelola akun staf, non-owner tidak bisa mengelola pengguna lain, akun owner dilindungi |
 
@@ -84,20 +83,18 @@ Belum ada: uji lintas browser/perangkat, uji skalabilitas 50.000 pesanan, backup
 | Mobile 360px & aksesibilitas | ✅ Dasar | Drawer/hamburger, kartu mobile, target ketuk ≥44px, fokus & `inert` pada drawer (PR #3); audit kontras menyeluruh belum |
 | Performa < 2 detik | ✅ (lokal) | OPcache + cache config/route/view, prewarm server lokal; median TTFB ±54–119 ms setelah optimasi; PR #6 menonaktifkan injeksi Boost browser logger. Belum benchmark produksi |
 | Keamanan | ✅ | Hash password, CSRF, escape Blade, query builder/Eloquent, rate limit login, middleware admin; HTTPS tergantung deploy |
-| Kualitas kode | ✅ Dasar | Pint (PR #5), seeder produksi dijaga (PR #5), 50 tes/215 assertion; CI belum ada, README masih boilerplate |
+| Kualitas kode | ✅ Dasar | Pint (PR #5), seeder produksi dijaga (PR #5), 69 tes/341 assertion; CI belum ada, README masih boilerplate |
 | Backup & offline | ❌ | Belum ada (P2) |
 | Skalabilitas 50.000 pesanan | ❌ | Belum diuji (P3) |
 
 ## Urutan Kerja Berikutnya
 
-1. **P0 #4 — Ubah status + batal beralasan**
-   Aksi ubah status satu ketukan (termasuk dari daftar pesanan), transisi status yang jelas, pembatalan wajib alasan, dan status langsung tercermin di dashboard.
-2. **Backlog #8 — Owner kelola akun staf**
+1. **Backlog #8 — Owner kelola akun staf**
    Tambahkan role `owner` di atas `admin`/`staff`; owner dapat membuat, mengubah, menonaktifkan, dan mereset kata sandi akun staf; non-owner tidak bisa mengelola pengguna lain; akun owner dilindungi dari terhapus/terkunci.
-3. **Sisa P0 #7 — Ubah password sendiri**
+2. **Sisa P0 #7 — Ubah password sendiri**
    Halaman/form ubah kata sandi untuk pengguna yang sedang login + tes.
-4. **P1/P2** — CRUD & pencarian pelanggan, filter tanggal, edit pesanan + audit log, pembayaran/piutang/kas/pengeluaran/tutup kas, laporan & ekspor, backup, CI, README.
-5. **Nota (#5)** — tetap ditunda sampai dibutuhkan.
+3. **P1/P2** — CRUD & pencarian pelanggan, filter tanggal, edit pesanan + audit log, pembayaran/piutang/kas/pengeluaran/tutup kas, laporan & ekspor, backup, CI, README.
+4. **Nota (#5)** — tetap ditunda sampai dibutuhkan.
 
 ## Riwayat Milestone (semua sudah merged ke `main`)
 
