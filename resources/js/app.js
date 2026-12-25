@@ -391,3 +391,117 @@ if (orderForm) {
     reindexRows();
     recalculate();
 }
+
+// Confirmation dialog for deleting data or changing options.
+const confirmDialog = document.querySelector('[data-confirm-dialog]');
+
+if (typeof HTMLDialogElement !== 'undefined' && confirmDialog instanceof HTMLDialogElement) {
+    const confirmTitle = confirmDialog.querySelector('[data-confirm-title]');
+    const confirmMessage = confirmDialog.querySelector('[data-confirm-message]');
+    const confirmIcon = confirmDialog.querySelector('[data-confirm-icon]');
+    const confirmAccept = confirmDialog.querySelector('[data-confirm-accept]');
+    const confirmCancel = confirmDialog.querySelector('[data-confirm-cancel]');
+
+    const confirmTones = {
+        danger: {
+            icon: 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-50 text-rose-600',
+            accept: 'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-rose-600 px-4 text-[13px] font-medium text-paper transition hover:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/30 sm:min-w-[7.5rem]',
+        },
+        primary: {
+            icon: 'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-deep',
+            accept: 'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-brand px-4 text-[13px] font-medium text-paper transition hover:bg-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 sm:min-w-[7.5rem]',
+        },
+    };
+
+    let pendingConfirmForm = null;
+    let pendingConfirmSubmitter = null;
+    let confirmReturnFocusTo = null;
+
+    const openConfirmDialog = (form, submitter) => {
+        const tone = confirmTones[form.dataset.confirmTone] ?? confirmTones.danger;
+
+        pendingConfirmForm = form;
+        pendingConfirmSubmitter = submitter ?? null;
+        confirmReturnFocusTo = submitter ?? document.activeElement;
+
+        if (confirmTitle) {
+            confirmTitle.textContent = form.dataset.confirmTitle || 'Konfirmasi';
+        }
+
+        if (confirmMessage) {
+            confirmMessage.textContent = form.dataset.confirmMessage || '';
+        }
+
+        if (confirmIcon) {
+            confirmIcon.className = tone.icon;
+        }
+
+        if (confirmAccept) {
+            confirmAccept.className = tone.accept;
+            confirmAccept.textContent = form.dataset.confirmAction || 'Lanjutkan';
+        }
+
+        confirmDialog.showModal();
+        confirmCancel?.focus();
+    };
+
+    document.addEventListener('submit', (event) => {
+        const form = event.target;
+
+        if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-confirm-title')) {
+            return;
+        }
+
+        if (form.dataset.confirmed === 'true') {
+            delete form.dataset.confirmed;
+
+            return;
+        }
+
+        event.preventDefault();
+        openConfirmDialog(form, event.submitter);
+    });
+
+    confirmCancel?.addEventListener('click', () => {
+        confirmDialog.close('cancel');
+    });
+
+    confirmAccept?.addEventListener('click', () => {
+        const form = pendingConfirmForm;
+        const submitter = pendingConfirmSubmitter;
+
+        pendingConfirmForm = null;
+        pendingConfirmSubmitter = null;
+        confirmDialog.close('confirm');
+
+        if (!form) {
+            return;
+        }
+
+        form.dataset.confirmed = 'true';
+
+        if (typeof form.requestSubmit === 'function') {
+            form.requestSubmit(submitter ?? undefined);
+        } else {
+            form.submit();
+        }
+    });
+
+    confirmDialog.addEventListener('click', (event) => {
+        if (event.target === confirmDialog) {
+            confirmDialog.close('cancel');
+        }
+    });
+
+    confirmDialog.addEventListener('close', () => {
+        pendingConfirmForm = null;
+        pendingConfirmSubmitter = null;
+
+        const focusTarget = confirmReturnFocusTo;
+        confirmReturnFocusTo = null;
+
+        if (focusTarget instanceof HTMLElement && focusTarget.isConnected) {
+            focusTarget.focus();
+        }
+    });
+}

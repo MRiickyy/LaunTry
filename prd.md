@@ -5,7 +5,7 @@
 - **Analisis requirement rinci:** [`docs/gap-analysis.md`](docs/gap-analysis.md)
 - **Terakhir diperbarui:** 25 Desember 2026
 - **Basis kode:** `origin/main` @ `0413f5e` (merge PR #9)
-- **Verifikasi terakhir:** 25 Desember 2026 — 69 tes lulus, 341 assertion; Pint bersih; build aset sukses. Tidak ada PR terbuka per 25/12/2026.
+- **Verifikasi terakhir:** 25 Desember 2026 — 72 tes lulus, 369 assertion; Pint bersih; build aset sukses. Tidak ada PR terbuka per 25/12/2026.
 
 ## Posisi Sekarang
 
@@ -34,7 +34,7 @@ Antrean P0 yang masih tersisa:
 | 1 | Lengkapi view layanan (`admin.services.index/create/edit`) | ✅ Selesai (13/12/2026) | CRUD layanan lengkap, menu sidebar, flash message, guard hapus layanan terpakai; 12 tes fitur (PR #1) |
 | 2 | Rombak skema: `customers`, `order_items`, diskon, `delivery_fee`, `paid_amount`, `created_by` | ✅ Selesai (13/12/2026) | Migrasi + backfill data lama, model/factory/seeder, daftar pesanan, tes (PR #2) |
 | 3 | Form input pesanan + generator nomor nota | ✅ Selesai (14/12/2026) | Pelanggan lama/baru inline, multi item (maks. 20), snapshot harga, diskon nominal/persen, biaya antar-jemput, DP → status bayar otomatis, estimasi otomatis/manual, nomor `LDY-YYYYMMDD-XXX`; stepper qty 0,1 (kg/meter) & bulat (pcs/set); 12 tes (PR #7, #8) |
-| 4 | Aksi ubah status + batal dengan alasan | ✅ Selesai (25/12/2026) | Route `PATCH /admin/orders/{order}/status` + form request; transisi maju satu tahap/lompat tahap (tidak bisa mundur, Selesai & Dibatalkan terkunci); batal wajib alasan 3–500 karakter dengan `cancelled_at` + `cancellation_reason`; tombol satu ketukan + panel opsi di tabel desktop & kartu mobile; dashboard langsung terbarui; 14 tes fitur + 5 tes unit |
+| 4 | Aksi ubah status + batal dengan alasan | ✅ Selesai (25/12/2026) | Route `PATCH /admin/orders/{order}/status` + form request; transisi maju satu tahap/lompat tahap (tidak bisa mundur, Selesai & Dibatalkan terkunci); batal wajib alasan 3–500 karakter dengan `cancelled_at` + `cancellation_reason`; tombol satu ketukan + panel opsi di tabel desktop & kartu mobile; aksi lompat status/batal, hapus & toggle layanan dikonfirmasi lewat dialog pop-up; dashboard langsung terbarui; 17 tes fitur + 5 tes unit |
 | 5 | Nota (A5/thermal) + profil usaha | ⏸️ Ditunda (14/12/2026) | Belum diperlukan untuk saat ini; diganti prioritas manajemen akun staf (PR #9) |
 | 6 | `APP_TIMEZONE=Asia/Jakarta`, `APP_LOCALE=id`, layout 360px | ✅ Selesai | Timezone/locale (PR #4); drawer mobile, kartu mobile, target ketuk ≥44px (PR #3); baris di gap-analysis belum dicoret |
 | 7 | Ubah password + tes fitur layanan & pembuatan pesanan | 🟡 Sebagian | Tes layanan ✅ & tes pembuatan pesanan ✅; ubah password sendiri ❌ |
@@ -47,11 +47,11 @@ Ringkasan P0: **5 selesai, 1 sebagian, 1 belum, 1 ditunda.**
 | Komponen | Status | Keterangan |
 |---|---|---|
 | Login & autentikasi | ✅ | Login email + password, "Ingat saya", rate limit 5 percobaan, logout, semua halaman admin terproteksi middleware `auth` + `admin`; login username belum ada |
-| Master layanan | ✅ | CRUD + toggle aktif/nonaktif; satuan kg/pcs/meter/set; belum ada satuan m²/paket |
+| Master layanan | ✅ | CRUD + toggle aktif/nonaktif dengan dialog konfirmasi pop-up untuk hapus/toggle; satuan kg/pcs/meter/set; belum ada satuan m²/paket |
 | Pelanggan | 🟡 | Tambah pelanggan baru inline & pilih pelanggan lama di form pesanan; halaman CRUD/cari pelanggan, riwayat, WhatsApp, deteksi duplikat belum (P1) |
 | Input pesanan | ✅ | Form `/admin/orders/create` lengkap (lihat P0 #3); ekspres khusus belum ada (estimasi bisa dipercepat manual) |
 | Daftar & cari pesanan | ✅ Dasar | Cari nomor/nama/HP, filter status & pembayaran; aksi ubah status tersedia di tiap baris/kartu; filter tanggal belum (P1) |
-| Ubah status & batal | ✅ | Tombol satu ketukan di tabel desktop & kartu mobile ("Mulai Cuci" s.d. "Selesaikan"), panel "Opsi" untuk lompat tahap/batal, transisi maju saja & status terminal terkunci, batal wajib alasan, alasan & waktu batal tampil di daftar (P0 #4) |
+| Ubah status & batal | ✅ | Tombol satu ketukan di tabel desktop & kartu mobile ("Mulai Cuci" s.d. "Selesaikan"), panel "Opsi" untuk lompat tahap/batal dengan dialog konfirmasi pop-up, transisi maju saja & status terminal terkunci, batal wajib alasan, alasan & waktu batal tampil di daftar (P0 #4) |
 | Nota / struk | ⏸️ Ditunda | Simpan → daftar dengan nomor nota + tombol "Pesanan Baru" sudah ada; cetak A5/thermal + profil usaha ditunda |
 | Manajemen akun staf | ❌ | Backlog #8: role `owner` di atas `admin`/`staff`, owner kelola akun staf, non-owner tidak bisa mengelola pengguna lain, akun owner dilindungi |
 
@@ -83,7 +83,7 @@ Belum ada: uji lintas browser/perangkat, uji skalabilitas 50.000 pesanan, backup
 | Mobile 360px & aksesibilitas | ✅ Dasar | Drawer/hamburger, kartu mobile, target ketuk ≥44px, fokus & `inert` pada drawer (PR #3); audit kontras menyeluruh belum |
 | Performa < 2 detik | ✅ (lokal) | OPcache + cache config/route/view, prewarm server lokal; median TTFB ±54–119 ms setelah optimasi; PR #6 menonaktifkan injeksi Boost browser logger. Belum benchmark produksi |
 | Keamanan | ✅ | Hash password, CSRF, escape Blade, query builder/Eloquent, rate limit login, middleware admin; HTTPS tergantung deploy |
-| Kualitas kode | ✅ Dasar | Pint (PR #5), seeder produksi dijaga (PR #5), 69 tes/341 assertion; CI belum ada, README masih boilerplate |
+| Kualitas kode | ✅ Dasar | Pint (PR #5), seeder produksi dijaga (PR #5), 72 tes/369 assertion; CI belum ada, README masih boilerplate |
 | Backup & offline | ❌ | Belum ada (P2) |
 | Skalabilitas 50.000 pesanan | ❌ | Belum diuji (P3) |
 

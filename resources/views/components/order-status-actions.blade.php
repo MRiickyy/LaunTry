@@ -49,7 +49,12 @@
                             <p class="text-[11px] font-medium text-muted">Lompat ke status</p>
 
                             @foreach ($otherStatuses as $targetStatus)
-                                <form method="POST" action="{{ route('admin.orders.update-status', $order) }}">
+                                <form method="POST"
+                                      action="{{ route('admin.orders.update-status', $order) }}"
+                                      data-confirm-title="Ubah status pesanan?"
+                                      data-confirm-message="Status pesanan {{ $order->order_number }} akan diubah dari {{ $status->label() }} menjadi {{ $targetStatus->label() }}."
+                                      data-confirm-action="Ubah ke {{ $targetStatus->label() }}"
+                                      data-confirm-tone="primary">
                                     @csrf
                                     @method('PATCH')
                                     <input type="hidden" name="status" value="{{ $targetStatus->value }}">
@@ -67,7 +72,13 @@
                     @endif
 
                     @if ($canCancel)
-                        <form method="POST" action="{{ route('admin.orders.update-status', $order) }}" class="space-y-2 border-t border-line pt-3">
+                        <form method="POST"
+                              action="{{ route('admin.orders.update-status', $order) }}"
+                              class="space-y-2 border-t border-line pt-3"
+                              data-confirm-title="Batalkan pesanan?"
+                              data-confirm-message="Pesanan {{ $order->order_number }} akan dibatalkan. Status yang sudah dibatalkan tidak bisa diubah lagi."
+                              data-confirm-action="Batalkan pesanan"
+                              data-confirm-tone="danger">
                             @csrf
                             @method('PATCH')
                             <input type="hidden" name="status" value="{{ OrderStatus::Cancelled->value }}">
